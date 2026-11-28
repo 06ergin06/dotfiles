@@ -22,9 +22,31 @@ Item {
     }
 
     function reloadItems() {
-        var list = DesktopEntries.applications.values.filter(function (entry) {
-            return entry && entry.name && entry.command.length > 0;
-        });
+        var entries = DesktopEntries.applications.values;
+        var seenIds = {};
+        var seenEntries = {};
+        var list = [];
+
+        for (var i = 0; i < entries.length; i++) {
+            var entry = entries[i];
+            if (!entry || !entry.name || entry.command.length === 0)
+                continue;
+
+            // ObjectModel reorder bug in noctalia-qs can yield the same entry twice.
+            if (entry.id && seenIds[entry.id])
+                continue;
+
+            // Also collapse identical desktop files shipped twice under different ids.
+            var key = entry.name + "\n" + entry.execString;
+            if (seenEntries[key])
+                continue;
+
+            if (entry.id)
+                seenIds[entry.id] = true;
+            seenEntries[key] = true;
+            list.push(entry);
+        }
+
         list.sort(function (a, b) { return a.name.localeCompare(b.name); });
         root.items = list;
     }
