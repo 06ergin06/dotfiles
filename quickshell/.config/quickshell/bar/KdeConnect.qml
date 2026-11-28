@@ -10,10 +10,19 @@ Item {
 
     property var barWindow: null
     property var devices: []
-    implicitWidth: barIcon.implicitWidth
-    implicitHeight: barIcon.implicitHeight
+    property string lastError: ""
 
-    property int connectedCount: {
+    // Pil sorgusu yalnızca gerektiğinde (popup açıkken / cihaz listesi değişince) yapılır.
+    property bool _wantBattery: false
+    property bool _batteryRestart: false
+    property bool _refreshAgain: false
+    property var _batteryQueue: []
+    property string _batteryId: ""
+
+    implicitWidth: 20
+    implicitHeight: 22
+
+    readonly property int connectedCount: {
         var count = 0;
         for (var i = 0; i < devices.length; i++) {
             if (devices[i].isReachable)
@@ -22,111 +31,208 @@ Item {
         return count;
     }
 
-    readonly property string icon: connectedCount > 0 ? "" : ""
+    readonly property bool anyConnected: connectedCount > 0
+    readonly property bool refreshing: listDevices.running
 
-    function refreshDevices() {
+    readonly property int listContentHeight: {
+        var height = 0;
+        for (var i = 0; i < devices.length; i++)
+            height += devices[i].isReachable ? 76 : 52;
+        if (devices.length > 1)
+            height += (devices.length - 1) * 4;
+        return height;
+    }
+
+    // Cihaz sayısına göre popup yüksekliği (çok cihazda 420'de sınırlanır).
+    readonly property int popupHeight: Math.max(180, Math.min(420, 91 + listContentHeight))
+
+    // fa-mobile_screen_button (Nerd Font). Bağlantı durumu renkle belirtilir.
+    readonly property string deviceGlyph: "\uf10b"
+
+    // ── Cihaz listesi ─────────────────────────────────────────────────────────
+
+    function refreshDevices(withBattery) {
+        if (withBattery)
+            _wantBattery = true;
+        if (listDevices.running) {
+            _refreshAgain = true;
+            return;
+        }
         listDevices.running = true;
+    }
+
+    function parseDevices(text) {
+        var result = [];
+        var lines = text.split('\n');
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            // "- Name: <32 hex id>[ on IP via LAN] (paired[ and reachable])"
+            var m = line.match(/^-\s+(.+?):\s+([0-9a-f]{32})(.*?)\(([^)]*)\)\s*$/i);
+            if (!m)
+                continue;
+
+            var name = m[1].trim();
+            var id = m[2].trim();
+            var middle = m[3] || "";
+            var status = m[4].trim();
+            var address = "";
+            var addressMatch = middle.match(/on\s+(\S+)\s+via\s+\S+/i);
+            if (addressMatch)
+                address = addressMatch[1];
+
+            result.push({
+                name: name,
+                id: id,
+                address: address,
+                status: status,
+                isReachable: /\breachable\b/i.test(status),
+                isPaired: /\bpaired\b/i.test(status),
+                hasBattery: false,
+                battery: -1,
+                charging: false
+            });
+        }
+
+        return result;
     }
 
     Process {
         id: listDevices
         command: ["kdeconnect-cli", "--list-devices"]
+
         stdout: StdioCollector {
-            onStreamFinished: {
-                var lines = text.trim().split('\n').filter(function (l) {
-                    return l.trim() !== "";
-                });
-                var result = [];
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i];
-                    if (line.match(/^\d+ device/) || line.includes("No devices"))
-                        continue;
-                    var name = "", id = "", statusText = "";
-                    var match = line.match(/^- (.+?): (.+?) on /);
-                    if (match) {
-                        name = match[1].trim();
-                        id = match[2].trim();
-                    }
-                    var parMatch = line.match(/\((.+)\)$/);
-                    if (parMatch)
-                        statusText = parMatch[1];
-                    if (name !== "" && id !== "") {
-                        result.push({
-                            name: name,
-                            id: id,
-                            status: statusText,
-                            isReachable: statusText.includes("reachable"),
-                            isPaired: statusText.includes("paired"),
-                            battery: "",
-                            batteryLow: false
-                        });
-                    }
-                }
-                root.devices = result;
-                fetchAllBattery();
-            }
+            id: listOut
         }
+
         stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim() !== "")
-                    console.warn("kdeconnect-cli stderr:", text);
+            id: listErr
+        }
+
+        onExited: (exitCode, exitStatus) => {
+            if (root._refreshAgain) {
+                root._refreshAgain = false;
+                root.refreshDevices(root._wantBattery);
+                return;
+            }
+
+            if (exitCode !== 0) {
+                root.devices = [];
+                root.lastError = listErr.text.trim() !== ""
+                    ? listErr.text.trim()
+                    : "kdeconnect-cli exited with code " + exitCode;
+                root._wantBattery = false;
+                return;
+            }
+
+            root.lastError = "";
+            root.devices = root.parseDevices(listOut.text);
+
+            if (root._wantBattery || kdePopup.visible) {
+                root._wantBattery = false;
+                root.startBatteryFetch();
+            } else {
+                root.cancelBatteryFetch();
             }
         }
     }
 
-    property var _batteryQueue: []
-    property var _deviceBackup: []
+    // ── Pil bilgisi (yalnızca erişilebilir cihazlar) ─────────────────────────
 
-    function fetchAllBattery() {
-        _deviceBackup = devices.slice();
+    function startBatteryFetch() {
+        if (batteryProc.running) {
+            // Devam eden sorgu bitince güncel listeyle yeniden başla.
+            _batteryRestart = true;
+            return;
+        }
+
+        _batteryRestart = false;
         _batteryQueue = [];
-        for (var i = 0; i < devices.length; i++)
-            _batteryQueue.push({
-                deviceId: devices[i].id,
-                index: i
-            });
-        fetchNextBattery();
+        _batteryId = "";
+
+        for (var i = 0; i < devices.length; i++) {
+            if (devices[i].isReachable)
+                _batteryQueue.push(devices[i].id);
+        }
+
+        nextBattery();
     }
 
-    function fetchNextBattery() {
-        if (_batteryQueue.length === 0) {
-            root.devices = _deviceBackup;
-            return;
-        }
-        var next = _batteryQueue[0];
-        getBatteryProc.command = ["busctl", "--user", "get-property", "org.kde.kdeconnect", "/modules/kdeconnect/devices/" + next.deviceId + "/battery", "org.kde.kdeconnect.device.battery", "charge"];
-        getBatteryProc.running = true;
+    function cancelBatteryFetch() {
+        _batteryQueue = [];
+        _batteryId = "";
+        _batteryRestart = false;
+        if (batteryProc.running)
+            batteryProc.running = false;
     }
 
-    function onBatteryResult(text) {
-        var next = _batteryQueue.shift();
-        if (!next) {
-            fetchNextBattery();
+    function nextBattery() {
+        if (_batteryId !== "" || _batteryQueue.length === 0)
+            return;
+
+        _batteryId = _batteryQueue.shift();
+
+        batteryProc.command = [
+            "busctl", "--user", "call", "org.kde.kdeconnect",
+            "/modules/kdeconnect/devices/" + _batteryId + "/battery",
+            "org.freedesktop.DBus.Properties", "GetAll", "s",
+            "org.kde.kdeconnect.device.battery"
+        ];
+        batteryProc.running = true;
+    }
+
+    function applyBatteryResult(deviceId, text) {
+        var hasMatch = text.match(/"hasBattery"\s+b\s+(true|false)/);
+        var chargeMatch = text.match(/"charge"\s+i\s+(-?\d+)/);
+        var chargingMatch = text.match(/"isCharging"\s+b\s+(true|false)/);
+
+        var hasBattery = hasMatch ? hasMatch[1] === "true" : false;
+        var charge = chargeMatch ? parseInt(chargeMatch[1]) : -1;
+        if (!hasBattery || charge < 0)
+            return;
+
+        var copy = devices.slice();
+        for (var i = 0; i < copy.length; i++) {
+            if (copy[i].id !== deviceId)
+                continue;
+            var updated = Object.assign({}, copy[i]);
+            updated.hasBattery = true;
+            updated.battery = charge;
+            updated.charging = chargingMatch ? chargingMatch[1] === "true" : false;
+            copy[i] = updated;
+            root.devices = copy;
             return;
         }
-        var idx = next.index;
-        if (idx >= 0 && idx < _deviceBackup.length) {
-            var batMatch = text.match(/i\s+(\d+)/);
-            if (batMatch) {
-                _deviceBackup[idx] = Object.assign({}, _deviceBackup[idx]);
-                _deviceBackup[idx].battery = batMatch[1] + "%";
-                _deviceBackup[idx].batteryLow = parseInt(batMatch[1]) < 20;
-            }
-        }
-        fetchNextBattery();
     }
 
     Process {
-        id: getBatteryProc
+        id: batteryProc
         command: ["true"]
+
         stdout: StdioCollector {
-            onStreamFinished: root.onBatteryResult(text)
+            id: batteryOut
+        }
+
+        stderr: StdioCollector {}
+
+        onExited: (exitCode, exitStatus) => {
+            var deviceId = root._batteryId;
+            root._batteryId = "";
+
+            if (root._batteryRestart) {
+                root._batteryRestart = false;
+                root.startBatteryFetch();
+                return;
+            }
+
+            if (exitCode === 0 && deviceId !== "")
+                root.applyBatteryResult(deviceId, batteryOut.text);
+
+            root.nextBattery();
         }
     }
 
-    function sendFile(deviceId) {
-        Quickshell.execDetached(["sh", "-c", 'file=$(zenity --file-selection --title="Select file to send") && [ -n "$file" ] && kdeconnect-cli --device "' + deviceId + '" --share "$file"']);
-    }
+    // ── Eylemler ──────────────────────────────────────────────────────────────
 
     function ringDevice(deviceId) {
         Quickshell.execDetached(["kdeconnect-cli", "--device", deviceId, "--ring"]);
@@ -136,33 +242,143 @@ Item {
         Quickshell.execDetached(["kdeconnect-cli", "--device", deviceId, "--ping"]);
     }
 
-    function browseDevice(deviceId) {
-        Quickshell.execDetached(["sh", "-c", "kdeconnect-cli --device \"" + deviceId + "\" --mount && thunar \"$(kdeconnect-cli --device \"" + deviceId + "\" --get-mount-point)\""]);
+    function sendClipboard(deviceId) {
+        Quickshell.execDetached(["kdeconnect-cli", "--device", deviceId, "--send-clipboard"]);
     }
 
-    Component.onCompleted: refreshDevices()
+    Process {
+        id: filePicker
+        property string deviceId: ""
+        command: ["zenity", "--file-selection", "--title=Select file to send"]
+
+        stdout: StdioCollector {
+            id: filePickerOut
+        }
+
+        stderr: StdioCollector {}
+
+        onExited: (exitCode, exitStatus) => {
+            var path = filePickerOut.text.trim();
+            if (exitCode === 0 && path !== "" && filePicker.deviceId !== "")
+                Quickshell.execDetached(["kdeconnect-cli", "--device", filePicker.deviceId, "--share", path]);
+            filePicker.deviceId = "";
+        }
+    }
+
+    function sendFile(deviceId) {
+        filePicker.deviceId = deviceId;
+        filePicker.running = true;
+    }
+
+    Process {
+        id: mountProc
+        property string deviceId: ""
+        command: ["true"]
+
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || mountProc.deviceId === "")
+                return;
+            mountPointProc.deviceId = mountProc.deviceId;
+            mountPointProc.command = ["kdeconnect-cli", "--device", mountProc.deviceId, "--get-mount-point"];
+            mountPointProc.running = true;
+        }
+    }
+
+    Process {
+        id: mountPointProc
+        property string deviceId: ""
+        command: ["true"]
+
+        stdout: StdioCollector {
+            id: mountPointOut
+        }
+
+        stderr: StdioCollector {}
+
+        onExited: (exitCode, exitStatus) => {
+            var mountPoint = mountPointOut.text.trim();
+            if (exitCode === 0 && mountPoint !== "")
+                Quickshell.execDetached(["xdg-open", mountPoint]);
+        }
+    }
+
+    function browseDevice(deviceId) {
+        mountProc.deviceId = deviceId;
+        mountProc.command = ["kdeconnect-cli", "--device", deviceId, "--mount"];
+        mountProc.running = true;
+    }
+
+    // ── Canlı güncelleme (polling yok) ────────────────────────────────────────
+
+    Process {
+        id: signalMonitor
+        command: [
+            "dbus-monitor", "--session",
+            "type='signal',interface='org.kde.kdeconnect.device'",
+            "type='signal',interface='org.kde.kdeconnect.daemon'"
+        ]
+        running: true
+
+        stdout: SplitParser {
+            onRead: data => {
+                if (data.indexOf("member=") < 0)
+                    return;
+                if (data.indexOf("member=reachableChanged") >= 0
+                        || data.indexOf("member=nameChanged") >= 0
+                        || data.indexOf("member=deviceAdded") >= 0
+                        || data.indexOf("member=deviceRemoved") >= 0
+                        || data.indexOf("member=deviceListChanged") >= 0
+                        || data.indexOf("member=deviceVisibilityChanged") >= 0)
+                    refreshDebounce.restart();
+            }
+        }
+
+        stderr: StdioCollector {}
+
+        onExited: (exitCode, exitStatus) => monitorRestart.restart()
+    }
+
+    Timer {
+        id: refreshDebounce
+        interval: 350
+        onTriggered: root.refreshDevices(false)
+    }
+
+    Timer {
+        id: monitorRestart
+        interval: 5000
+        onTriggered: signalMonitor.running = true
+    }
+
+    Component.onCompleted: refreshDevices(false)
+
+    // ── Bar ikonu ─────────────────────────────────────────────────────────────
 
     Text {
-        id: barIcon
         anchors.centerIn: parent
-        text: root.icon
-        font.pixelSize: 14
-        color: Theme.fg
+        text: root.deviceGlyph
+        font.pixelSize: 15
+        color: root.anyConnected ? Theme.accent : Theme.fgMuted
     }
 
     Item {
         id: anchorPoint
-        x: -80
+        x: -160
         y: root.height + 16
         width: root.width
         height: 1
     }
 
+    // ── Popup ─────────────────────────────────────────────────────────────────
+
     PopupWindow {
         id: kdePopup
         visible: false
-        implicitWidth: 340
-        implicitHeight: 400
+        implicitWidth: 360
+        implicitHeight: root.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -172,6 +388,11 @@ Item {
 
         color: "transparent"
 
+        onVisibleChanged: {
+            if (visible)
+                root.refreshDevices(true);
+        }
+
         PopupContent {
             popupWindow: kdePopup
 
@@ -180,14 +401,15 @@ Item {
                 anchors.margins: 8
                 spacing: 6
 
+                // Başlık
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
 
                     Text {
-                        text: root.icon
+                        text: root.deviceGlyph
                         font.pixelSize: 16
-                        color: Theme.fg
+                        color: root.anyConnected ? Theme.accent : Theme.fgMuted
                     }
                     Text {
                         text: "KDE Connect"
@@ -197,9 +419,11 @@ Item {
                         Layout.fillWidth: true
                     }
                     Text {
-                        text: connectedCount > 0 ? connectedCount + " connected" : "No devices"
+                        text: root.devices.length === 0
+                            ? "No devices"
+                            : root.connectedCount + "/" + root.devices.length + " connected"
                         font.pixelSize: 10
-                        color: connectedCount > 0 ? Theme.accent : Theme.fgMuted
+                        color: root.anyConnected ? Theme.accent : Theme.fgMuted
                     }
                 }
 
@@ -209,6 +433,7 @@ Item {
                     color: Theme.surface
                 }
 
+                // Cihaz listesi
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -217,24 +442,31 @@ Item {
                     clip: true
 
                     ListView {
+                        id: deviceList
                         anchors.fill: parent
                         anchors.margins: 4
                         model: root.devices
                         spacing: 4
+                        clip: true
+
+                        ScrollBar.vertical: ScrollBar {
+                            policy: ScrollBar.AsNeeded
+                        }
 
                         delegate: Rectangle {
                             required property var modelData
                             required property int index
 
-                            width: parent.width
-                            height: 60
+                            width: ListView.view.width
+                            height: modelData.isReachable ? 76 : 52
                             radius: 8
-                            color: ma.containsMouse ? Theme.surfaceVariant : "transparent"
+                            color: rowMa.containsMouse ? Theme.surfaceVariant : "transparent"
 
                             MouseArea {
-                                id: ma
+                                id: rowMa
                                 anchors.fill: parent
                                 hoverEnabled: true
+                                acceptedButtons: Qt.NoButton
                             }
 
                             ColumnLayout {
@@ -247,211 +479,131 @@ Item {
                                     spacing: 6
 
                                     Text {
-                                        text: modelData.isReachable ? "" : ""
+                                        text: root.deviceGlyph
                                         font.pixelSize: 14
                                         color: modelData.isReachable ? Theme.accent : Theme.fgMuted
                                     }
+
                                     Text {
                                         text: modelData.name
                                         font.pixelSize: 12
                                         font.bold: true
                                         color: Theme.fg
-                                        Layout.fillWidth: true
                                         elide: Text.ElideRight
+                                        Layout.fillWidth: true
                                     }
+
                                     Text {
-                                        text: modelData.battery
+                                        visible: modelData.hasBattery
+                                        text: (modelData.charging ? "\uf0e7 " : "") + modelData.battery + "%"
                                         font.pixelSize: 10
-                                        color: modelData.batteryLow ? Theme.error : Theme.fgMuted
-                                        visible: modelData.battery !== ""
+                                        color: modelData.charging
+                                            ? Theme.accent
+                                            : (modelData.battery < 20
+                                                ? Theme.error
+                                                : (modelData.battery < 40 ? Theme.warning : Theme.fgMuted))
                                     }
                                 }
 
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.isReachable
+                                        ? "Connected" + (modelData.address !== "" ? " • " + modelData.address : "")
+                                        : (modelData.isPaired ? "Paired • offline" : modelData.status)
+                                    font.pixelSize: 10
+                                    color: modelData.isReachable ? Theme.accent : Theme.fgMuted
+                                    elide: Text.ElideRight
+                                }
+
                                 RowLayout {
-                                     Layout.fillWidth: true
-                                     spacing: 4
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    visible: modelData.isReachable
 
-                                     Rectangle {
-                                         height: 20
-                                         width: 40
-                                         radius: 4
-                                         color: Theme.background
-                                         visible: modelData.isReachable
+                                    ActionButton {
+                                        glyph: "\uf0a1"
+                                        tip: "Ping"
+                                        onClicked: root.pingDevice(modelData.id)
+                                    }
+                                    ActionButton {
+                                        glyph: "\uf0c5"
+                                        tip: "Send file"
+                                        onClicked: root.sendFile(modelData.id)
+                                    }
+                                    ActionButton {
+                                        glyph: "\uf0ea"
+                                        tip: "Send clipboard"
+                                        onClicked: root.sendClipboard(modelData.id)
+                                    }
+                                    ActionButton {
+                                        glyph: "\uf0f3"
+                                        tip: "Ring device"
+                                        onClicked: root.ringDevice(modelData.id)
+                                    }
+                                    ActionButton {
+                                        glyph: "\uf07b"
+                                        tip: "Browse storage"
+                                        onClicked: root.browseDevice(modelData.id)
+                                    }
 
-                                         Text {
-                                             anchors.centerIn: parent
-                                             text: ""
-                                             font.pixelSize: 10
-                                             color: Theme.fg
-                                         }
-                                         MouseArea {
-                                             id: pingMa
-                                             anchors.fill: parent
-                                             hoverEnabled: true
-                                             cursorShape: Qt.PointingHandCursor
-                                             onClicked: root.pingDevice(modelData.id)
-                                         }
-                                         ToolTip {
-                                             id: pingTip
-                                             visible: pingMa.containsMouse
-                                             text: "Ping device"
-                                             delay: 400
-                                             contentItem: Text {
-                                                 text: pingTip.text
-                                                 color: Theme.fg
-                                                 font.pixelSize: 10
-                                             }
-                                             background: Rectangle {
-                                                 color: Theme.surface
-                                                 border.color: Theme.border
-                                                 border.width: 1
-                                                 radius: 4
-                                             }
-                                         }
-                                     }
-
-                                     Rectangle {
-                                         height: 20
-                                         width: 40
-                                         radius: 4
-                                         color: Theme.background
-                                         visible: modelData.isReachable
-
-                                         Text {
-                                             anchors.centerIn: parent
-                                             text: ""
-                                             font.pixelSize: 10
-                                             color: Theme.fg
-                                         }
-                                         MouseArea {
-                                             id: fileMa
-                                             anchors.fill: parent
-                                             hoverEnabled: true
-                                             cursorShape: Qt.PointingHandCursor
-                                             onClicked: root.sendFile(modelData.id)
-                                         }
-                                         ToolTip {
-                                             id: fileTip
-                                             visible: fileMa.containsMouse
-                                             text: "Send file"
-                                             delay: 400
-                                             contentItem: Text {
-                                                 text: fileTip.text
-                                                 color: Theme.fg
-                                                 font.pixelSize: 10
-                                             }
-                                             background: Rectangle {
-                                                 color: Theme.surface
-                                                 border.color: Theme.border
-                                                 border.width: 1
-                                                 radius: 4
-                                             }
-                                         }
-                                     }
-
-                                     Rectangle {
-                                         height: 20
-                                         width: 40
-                                         radius: 4
-                                         color: Theme.background
-                                         visible: modelData.isReachable
-
-                                         Text {
-                                             anchors.centerIn: parent
-                                             text: ""
-                                             font.pixelSize: 10
-                                             color: Theme.fg
-                                         }
-                                         MouseArea {
-                                             id: ringMa
-                                             anchors.fill: parent
-                                             hoverEnabled: true
-                                             cursorShape: Qt.PointingHandCursor
-                                             onClicked: root.ringDevice(modelData.id)
-                                         }
-                                         ToolTip {
-                                             id: ringTip
-                                             visible: ringMa.containsMouse
-                                             text: "Ring device"
-                                             delay: 400
-                                             contentItem: Text {
-                                                 text: ringTip.text
-                                                 color: Theme.fg
-                                                 font.pixelSize: 10
-                                             }
-                                             background: Rectangle {
-                                                 color: Theme.surface
-                                                 border.color: Theme.border
-                                                 border.width: 1
-                                                 radius: 4
-                                             }
-                                         }
-                                     }
-
-                                     Rectangle {
-                                         height: 20
-                                         width: 40
-                                         radius: 4
-                                         color: Theme.background
-                                         visible: modelData.isReachable
-
-                                         Text {
-                                             anchors.centerIn: parent
-                                             text: ""
-                                             font.pixelSize: 10
-                                             color: Theme.fg
-                                         }
-                                         MouseArea {
-                                             id: browseMa
-                                             anchors.fill: parent
-                                             hoverEnabled: true
-                                             cursorShape: Qt.PointingHandCursor
-                                             onClicked: root.browseDevice(modelData.id)
-                                         }
-                                         ToolTip {
-                                             id: browseTip
-                                             visible: browseMa.containsMouse
-                                             text: "Browse storage"
-                                             delay: 400
-                                             contentItem: Text {
-                                                 text: browseTip.text
-                                                 color: Theme.fg
-                                                 font.pixelSize: 10
-                                             }
-                                             background: Rectangle {
-                                                 color: Theme.surface
-                                                 border.color: Theme.border
-                                                 border.width: 1
-                                                 radius: 4
-                                             }
-                                         }
-                                     }
-
-                                     Item {
-                                         Layout.fillWidth: true
-                                     }
-                                 }
+                                    Item {
+                                        Layout.fillWidth: true
+                                    }
+                                }
                             }
+                        }
+                    }
+
+                    // Boş / hata durumu
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        spacing: 4
+                        visible: root.devices.length === 0
+
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: root.lastError !== "" ? "KDE Connect unavailable" : "No paired devices"
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: Theme.fg
+                        }
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.lastError !== ""
+                                ? root.lastError
+                                : "Pair a device from KDE Connect to get started."
+                            font.pixelSize: 10
+                            color: Theme.fgMuted
+                            wrapMode: Text.Wrap
+                            elide: Text.ElideRight
+                            maximumLineCount: 3
                         }
                     }
                 }
 
+                // Yenile
                 Rectangle {
                     Layout.fillWidth: true
                     height: 28
                     radius: 6
-                    color: Theme.surface
+                    color: refreshMa.containsMouse ? Theme.surfaceVariant : Theme.surface
 
                     Text {
                         anchors.centerIn: parent
-                        text: " Refresh"
+                        text: root.refreshing ? "Refreshing…" : "Refresh"
                         font.pixelSize: 11
                         color: Theme.fg
                     }
+
                     MouseArea {
+                        id: refreshMa
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.refreshDevices()
+                        onClicked: root.refreshDevices(true)
                     }
                 }
             }
@@ -461,10 +613,52 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            kdePopup.visible = !kdePopup.visible;
-            if (kdePopup.visible)
-                refreshDevices();
+        onClicked: kdePopup.visible = !kdePopup.visible
+    }
+
+    // ── Tekrar eden eylem butonu ──────────────────────────────────────────────
+
+    component ActionButton: Rectangle {
+        id: button
+        property string glyph: ""
+        property string tip: ""
+        signal clicked()
+
+        implicitWidth: 30
+        implicitHeight: 22
+        radius: 4
+        color: buttonMa.containsMouse ? Theme.surfaceVariant : Theme.background
+
+        Text {
+            anchors.centerIn: parent
+            text: button.glyph
+            font.pixelSize: 11
+            color: Theme.fg
+        }
+
+        MouseArea {
+            id: buttonMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: button.clicked()
+        }
+
+        ToolTip {
+            visible: buttonMa.containsMouse && button.tip !== ""
+            text: button.tip
+            delay: 400
+            contentItem: Text {
+                text: button.tip
+                color: Theme.fg
+                font.pixelSize: 10
+            }
+            background: Rectangle {
+                color: Theme.surface
+                border.color: Theme.border
+                border.width: 1
+                radius: 4
+            }
         }
     }
 }
