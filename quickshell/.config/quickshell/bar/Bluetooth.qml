@@ -174,7 +174,7 @@ Item {
         id: btMenu
         visible: false
         implicitWidth: Theme.popupWidth
-        implicitHeight: 400
+        implicitHeight: Theme.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow

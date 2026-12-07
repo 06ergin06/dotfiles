@@ -48,7 +48,7 @@ Item {
         id: powerMenu
         visible: false
         implicitWidth: Theme.popupWidth
-        implicitHeight: 320
+        implicitHeight: Theme.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow

@@ -44,6 +44,7 @@ QtObject {
 
     // Popup ölçüleri
     readonly property int popupWidth:       320
+    readonly property int popupHeight:      320
     readonly property int popupMaxHeight:   440
     readonly property int barPaddingH:      14
     readonly property int barPaddingV:      0

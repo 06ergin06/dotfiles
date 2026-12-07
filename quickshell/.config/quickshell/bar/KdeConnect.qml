@@ -379,7 +379,7 @@ Item {
         id: kdePopup
         visible: false
         implicitWidth: Theme.popupWidth
-        implicitHeight: root.popupHeight
+        implicitHeight: Theme.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow

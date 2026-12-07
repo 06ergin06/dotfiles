@@ -108,7 +108,7 @@ Item {
         id: batteryMenu
         visible: false
         implicitWidth: Theme.popupWidth
-        implicitHeight: 230
+        implicitHeight: Theme.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -187,17 +187,37 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 6
-                    radius: 3
-                    color: Theme.surfaceVariant
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: 216
+                    implicitHeight: 56
 
                     Rectangle {
-                        width: parent.width * Math.max(0, Math.min(1, root.percent / 100))
-                        height: parent.height
-                        radius: 3
-                        color: root.levelColor
+                        id: bigBody
+                        width: 210
+                        height: 54
+                        radius: 8
+                        color: "transparent"
+                        border.color: Theme.fgFaint
+                        border.width: 1
+
+                        Rectangle {
+                            x: 4
+                            y: 4
+                            width: Math.max(0, (bigBody.width - 8) * Math.min(1, root.percent / 100))
+                            height: bigBody.height - 8
+                            radius: 4
+                            color: root.levelColor
+                        }
+                    }
+
+                    Rectangle {
+                        x: bigBody.width
+                        y: (bigBody.height - 20) / 2
+                        width: 6
+                        height: 20
+                        radius: 2
+                        color: Theme.fgFaint
                     }
                 }
 
@@ -256,6 +276,49 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.cycleProfile()
                     }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                    visible: root.bat && root.bat.healthSupported
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: root.bat && root.bat.healthSupported
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "HEALTH"
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1
+                        color: Theme.fgMuted
+                    }
+
+                    Text {
+                        text: root.bat && root.bat.healthSupported
+                            ? root.bat.healthPercentage + "%"
+                            : "--"
+                        font.family: Theme.dot
+                        font.pixelSize: 11
+                        color: Theme.fg
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "RIGHT CLICK CYCLES POWER MODE"
+                    font.family: Theme.mono
+                    font.pixelSize: 7
+                    font.letterSpacing: 1
+                    color: Theme.fgFaint
                 }
             }
         }

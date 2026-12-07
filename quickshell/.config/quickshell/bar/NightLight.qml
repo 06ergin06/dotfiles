@@ -40,7 +40,7 @@ Item {
         id: nlMenu
         visible: false
         implicitWidth: Theme.popupWidth
-        implicitHeight: 200
+        implicitHeight: Theme.popupHeight
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -87,27 +87,20 @@ Item {
                     color: Theme.border
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
+                Text {
+                    text: "TEMPERATURE"
+                    font.family: Theme.mono
+                    font.pixelSize: 9
+                    font.letterSpacing: 1
+                    color: Theme.fgMuted
+                }
 
-                    Text {
-                        text: "TEMPERATURE"
-                        font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 1
-                        color: Theme.fgMuted
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    Text {
-                        text: root.currentTemp + "K"
-                        font.family: Theme.dot
-                        font.pixelSize: 12
-                        color: Theme.fg
-                    }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.currentTemp + "K"
+                    font.family: Theme.dot
+                    font.pixelSize: 30
+                    color: Theme.fg
                 }
 
                 RowLayout {
@@ -139,6 +132,39 @@ Item {
                     }
                 }
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Repeater {
+                        model: [3000, 4000, 5000, 6500]
+
+                        delegate: Rectangle {
+                            required property int modelData
+                            Layout.fillWidth: true
+                            height: 24
+                            radius: Theme.controlRadius
+                            color: root.currentTemp === modelData ? Theme.accent : Theme.surface
+                            border.color: root.currentTemp === modelData ? Theme.accent : Theme.border
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData + "K"
+                                font.family: Theme.mono
+                                font.pixelSize: 7
+                                color: root.currentTemp === modelData ? Theme.accentFg : Theme.fgMuted
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.setTemp(modelData)
+                            }
+                        }
+                    }
+                }
+
                 Rectangle {
                     Layout.fillWidth: true
                     height: 30
@@ -161,6 +187,19 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.toggle()
                     }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "SCREEN TINT · 3000–6500K"
+                    font.family: Theme.mono
+                    font.pixelSize: 7
+                    font.letterSpacing: 1
+                    color: Theme.fgFaint
                 }
             }
         }
