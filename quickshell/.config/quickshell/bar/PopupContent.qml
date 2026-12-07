@@ -6,8 +6,8 @@ Rectangle {
 
     anchors.fill: parent
     focus: true
-    color: Theme.background
-    radius: Theme.barRadius
+    color: Theme.surface
+    radius: Theme.panelRadius
     border.color: Theme.border
     border.width: 1
 

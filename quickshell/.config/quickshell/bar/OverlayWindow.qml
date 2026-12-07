@@ -14,7 +14,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    color: "#80000000"
+    color: "#B3000000"
 
     default property alias data: inner.data
 

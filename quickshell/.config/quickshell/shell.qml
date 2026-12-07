@@ -5,6 +5,14 @@ import "bar"
 import "notifications"
 
 ShellRoot {
+    // Glyph tasarım dili için gömülü fontlar (OFL)
+    FontLoader { id: dotoFont; source: "fonts/Doto.ttf" }
+    FontLoader { id: groteskFont; source: "fonts/SpaceGrotesk-Regular.otf" }
+    FontLoader { id: groteskMediumFont; source: "fonts/SpaceGrotesk-Medium.otf" }
+    FontLoader { id: groteskSemiBoldFont; source: "fonts/SpaceGrotesk-SemiBold.otf" }
+    FontLoader { id: monoFont; source: "fonts/SpaceMono-Regular.ttf" }
+    FontLoader { id: monoBoldFont; source: "fonts/SpaceMono-Bold.ttf" }
+
     Bar {
         id: bar
     }

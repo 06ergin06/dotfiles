@@ -2,40 +2,52 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Arkaplan katmanları (monokrom / Nothing esintili)
-    readonly property color background:    "#000000"
-    readonly property color surface:       "#121212"
-    readonly property color surfaceVariant: "#1F1F1F"
+    // Glyph paleti: siyah zemin, gri katmanlar, kırık beyaz metin, tek kırmızı
+    readonly property color background:     "#000000"
+    readonly property color surface:        "#0E0E0E"
+    readonly property color surfaceVariant: "#1A1A1A"
+    readonly property color surfaceHigh:    "#2A2A2A"
 
-    // Ön plan (metin)
-    readonly property color fg:            "#EDEDED"
-    readonly property color fgMuted:       "#8A8A8A"
+    readonly property color fg:             "#F2F2F2"
+    readonly property color fgMuted:        "#8C8C8C"
+    readonly property color fgFaint:        "#4A4A4A"
 
-    // Vurgu (beyaz; vurgu üzerindeki metin siyah)
-    readonly property color accent:        "#F2F2F2"
-    readonly property color accentFg:      "#000000"
+    // Vurgu beyaz; kırmızı yalnızca canlı/kritik durumda
+    readonly property color accent:         "#F2F2F2"
+    readonly property color accentFg:       "#000000"
+    readonly property color red:            "#D71921"
 
-    // Durum renkleri (renk yerine parlaklık ile ayrışır)
-    readonly property color error:         "#FFFFFF"
-    readonly property color warning:       "#B0B0B0"
+    readonly property color error:          red
+    readonly property color warning:        "#8C8C8C"
 
-    // Kenarlıklar
-    readonly property color border:        "#2A2A2A"
-    readonly property color borderAccent:  "#3A3A3A"
+    readonly property color border:         "#2A2A2A"
+    readonly property color borderAccent:   "#4A4A4A"
 
-    // Simge fontu
-    readonly property string iconFont:     "MesloLGS Nerd Font"
+    // Tipografi
+    readonly property string dot:           "Doto"
+    readonly property string ui:            "Space Grotesk"
+    readonly property string mono:          "Space Mono"
+    readonly property string iconFont:      "MesloLGS Nerd Font"
 
-    // Bar boyutları
-    readonly property int barHeight:       36
-    readonly property int barRadius:       12
-    readonly property int barPaddingH:     10
-    readonly property int barPaddingV:     4
-    readonly property int itemSpacing:     10
+    // Hareket
+    readonly property int motion:           300
+    readonly property var glide:            [0.25, 1, 0.5, 1, 1, 1]
 
-    // Pill / Tray ögeleri
-    readonly property int pillRadius:      14
-    readonly property int pillPaddingH:    8
-    readonly property int pillPaddingV:    4
-    readonly property int pillMinHeight:   24
+    // Bar ölçüleri (dış pencere = pill + kenar boşluğu)
+    readonly property int barHeight:        46
+    readonly property int pillHeight:       38
+    readonly property int barRadius:        6
+    readonly property int barMargin:        4
+    readonly property int panelRadius:      12
+    readonly property int cardRadius:       8
+    readonly property int controlRadius:    6
+    readonly property int barPaddingH:      14
+    readonly property int barPaddingV:      0
+    readonly property int itemSpacing:      12
+
+    // Tray ögeleri
+    readonly property int pillRadius:       6
+    readonly property int pillPaddingH:     5
+    readonly property int pillPaddingV:     3
+    readonly property int pillMinHeight:    28
 }
