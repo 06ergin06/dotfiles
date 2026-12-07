@@ -58,11 +58,11 @@ adımlarını, tasarım kararlarını ve commit sırasını kaydeder.
 
 ### 4. Workspace Göstergesi
 
-- [ ] 1-10 arası sabit workspace noktaları göster (kullanılan ek ID'ler dahil).
-- [ ] Aktif / dolu / boş durumlarını ayırt et.
-- [ ] Noktalara tıklayınca `hyprctl dispatch workspace <id>` çalıştır.
-- [ ] Hover geri bildirimi ve numara etiketi ekle.
-- [ ] Commit: `feat(workspaces): make workspace dots fixed and clickable`
+- [x] 1-10 arası sabit workspace noktaları göster (kullanılan ek ID'ler dahil).
+- [x] Aktif / dolu / boş durumlarını ayırt et.
+- [x] Noktalara tıklayınca `hyprctl dispatch workspace <id>` çalıştır.
+- [x] Hover geri bildirimi ve numara etiketi ekle.
+- [x] Commit: `feat(workspaces): make workspace dots fixed and clickable`
 
 ## Notlar
 
