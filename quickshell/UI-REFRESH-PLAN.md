@@ -38,11 +38,11 @@ adımlarını, tasarım kararlarını ve commit sırasını kaydeder.
 
 ### 2. Power Menüsü
 
-- [ ] `PowerMenu.qml` bileşenini oluştur.
-- [ ] Bar'daki power pill'ini bu bileşene bağla.
-- [ ] Aksiyonlar: Lock, Logout, Suspend, Reboot, Shutdown.
-- [ ] Seçim yapılınca menüyü kapat ve komutu çalıştır.
-- [ ] Commit: `feat(bar): replace wlogout shortcut with in-bar power menu`
+- [x] `PowerMenu.qml` bileşenini oluştur.
+- [x] Bar'daki power pill'ini bu bileşene bağla.
+- [x] Aksiyonlar: Lock, Logout, Suspend, Reboot, Shutdown.
+- [x] Seçim yapılınca menüyü kapat ve komutu çalıştır.
+- [x] Commit: `feat(bar): replace wlogout shortcut with in-bar power menu`
 
 ### 3. Wi-Fi Appleti
 

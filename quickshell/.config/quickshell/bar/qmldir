@@ -14,6 +14,7 @@ KdeConnect 1.0 KdeConnect.qml
 Launcher 1.0 Launcher.qml
 MediaPlayer 1.0 MediaPlayer.qml
 Network 1.0 Network.qml
+PowerMenu 1.0 PowerMenu.qml
 PowerProfile 1.0 PowerProfile.qml
 SliderBar 1.0 SliderBar.qml
 Volume 1.0 Volume.qml

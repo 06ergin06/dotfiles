@@ -153,18 +153,8 @@ Scope {
                                 KdeConnect { id: kdeItem; anchors.centerIn: parent; barWindow: win }
                             }
                             PillButton {
-                                id: powerPill
-                                implicitWidth: powerLabel.implicitWidth + Theme.pillPaddingH * 2
-                                Text {
-                                    id: powerLabel
-                                    anchors.centerIn: parent
-                                    text: "⏻"; font.pixelSize: 14; color: Theme.fg
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: Quickshell.execDetached(["wlogout"])
-                                }
+                                implicitWidth: powerItem.implicitWidth + Theme.pillPaddingH * 2
+                                PowerMenu { id: powerItem; anchors.centerIn: parent; barWindow: win }
                             }
                         }
                     }
