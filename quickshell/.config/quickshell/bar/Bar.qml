@@ -138,7 +138,6 @@ Scope {
                             Notifications { id: notifItem; anchors.centerIn: parent; barWindow: win }
                         }
                         PillButton {
-                            visible: kdeItem.anyConnected
                             implicitWidth: kdeItem.implicitWidth + Theme.pillPaddingH * 2
                             KdeConnect { id: kdeItem; anchors.centerIn: parent; barWindow: win }
                         }
