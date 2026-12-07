@@ -16,7 +16,8 @@ Item {
 
         for (let i = 0; i < workspaces.length; i++) {
             const workspace = workspaces[i]
-            if (workspace.toplevels.values.length > 0)
+            // Dolu workspace'ler + boş olsa bile üzerinde durulan workspace
+            if (workspace.toplevels.values.length > 0 || workspace.focused)
                 result.push(workspace)
         }
         return result
