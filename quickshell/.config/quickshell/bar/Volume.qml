@@ -237,8 +237,8 @@ Item {
     PopupWindow {
         id: volMenu
         visible: false
-        implicitWidth: 320
-        implicitHeight: 340
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 360
         grabFocus: true
 
         anchor.window: root.barWindow

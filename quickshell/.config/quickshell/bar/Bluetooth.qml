@@ -173,8 +173,8 @@ Item {
     PopupWindow {
         id: btMenu
         visible: false
-        implicitWidth: 300
-        implicitHeight: 420
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 400
         grabFocus: true
 
         anchor.window: root.barWindow

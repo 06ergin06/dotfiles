@@ -124,8 +124,8 @@ Item {
     PopupWindow {
         id: popup
         visible: false
-        implicitWidth: 300
-        implicitHeight: 330
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 340
         grabFocus: true
 
         anchor.window: root.barWindow

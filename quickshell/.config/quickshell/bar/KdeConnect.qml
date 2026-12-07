@@ -44,7 +44,7 @@ Item {
     }
 
     // Cihaz sayısına göre popup yüksekliği (çok cihazda 420'de sınırlanır).
-    readonly property int popupHeight: Math.max(180, Math.min(420, 91 + listContentHeight))
+    readonly property int popupHeight: Math.max(180, Math.min(Theme.popupMaxHeight, 91 + listContentHeight))
 
     // fa-mobile_screen_button (Nerd Font). Bağlantı durumu renkle belirtilir.
     readonly property string deviceGlyph: "\uf10b"
@@ -378,7 +378,7 @@ Item {
     PopupWindow {
         id: kdePopup
         visible: false
-        implicitWidth: 360
+        implicitWidth: Theme.popupWidth
         implicitHeight: root.popupHeight
         grabFocus: true
 

@@ -39,8 +39,8 @@ Item {
     PopupWindow {
         id: nlMenu
         visible: false
-        implicitWidth: 260
-        implicitHeight: 180
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 200
         grabFocus: true
 
         anchor.window: root.barWindow

@@ -197,8 +197,8 @@ Item {
     PopupWindow {
         id: wifiMenu
         visible: false
-        implicitWidth: 340
-        implicitHeight: 460
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 440
         grabFocus: true
 
         anchor.window: root.barWindow

@@ -41,6 +41,10 @@ QtObject {
     readonly property int panelRadius:      12
     readonly property int cardRadius:       8
     readonly property int controlRadius:    6
+
+    // Popup ölçüleri
+    readonly property int popupWidth:       320
+    readonly property int popupMaxHeight:   440
     readonly property int barPaddingH:      14
     readonly property int barPaddingV:      0
     readonly property int itemSpacing:      12

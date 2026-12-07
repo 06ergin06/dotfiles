@@ -107,8 +107,8 @@ Item {
     PopupWindow {
         id: batteryMenu
         visible: false
-        implicitWidth: 280
-        implicitHeight: 210
+        implicitWidth: Theme.popupWidth
+        implicitHeight: 230
         grabFocus: true
 
         anchor.window: root.barWindow
