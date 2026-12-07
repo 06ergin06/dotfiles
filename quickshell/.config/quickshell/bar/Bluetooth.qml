@@ -4,25 +4,164 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell._Window
 
+// ── Bluetooth göstergesi ve cihaz menüsü ────────────────────────────────────
 Item {
     id: root
-    implicitWidth: 20
-    implicitHeight: 22
+
+    implicitWidth: barRow.implicitWidth
+    implicitHeight: barRow.implicitHeight
 
     property var barWindow: null
-    property var adapter: Bluetooth.defaultAdapter
+    readonly property var adapter: Bluetooth.defaultAdapter
 
-    Text {
+    // Cihazların durum sinyalleri bağlantı bilgisini yeniden hesaplatsın
+    property int revision: 0
+
+    readonly property var connectedDevice: {
+        const rev = root.revision // bağlı cihazlar değişince bağımlılığı tazele
+        const devices = Bluetooth.devices.values
+        let candidate = null
+
+        for (let i = 0; i < devices.length; i++) {
+            const device = devices[i]
+            if (!device.connected)
+                continue
+
+            // Şarj bilgisi olan cihazı tercih et
+            if (device.batteryAvailable)
+                return device
+            if (!candidate)
+                candidate = device
+        }
+        return candidate
+    }
+
+    readonly property bool connected: root.connectedDevice !== null
+    readonly property bool hasBattery: root.connectedDevice
+        ? (root.connectedDevice.batteryAvailable && root.connectedDevice.battery >= 0)
+        : false
+    readonly property int batteryPercent: root.hasBattery ? Math.round(root.connectedDevice.battery * 100) : -1
+
+    // Bağlılar en üstte, sonra eşleşmişler, en altta yeni cihazlar
+    function deviceRank(device) {
+        if (device.connected) return 0
+        if (device.paired) return 1
+        return 2
+    }
+
+    function deviceSortName(device) {
+        return (device.name || device.deviceName || device.address || "").toLowerCase()
+    }
+
+    readonly property var sortedDevices: {
+        const rev = root.revision // cihaz listesi değişince sıralamayı tazele
+        const devices = Bluetooth.devices.values.slice()
+        devices.sort(function (a, b) {
+            const rank = root.deviceRank(a) - root.deviceRank(b)
+            if (rank !== 0) return rank
+            return root.deviceSortName(a).localeCompare(root.deviceSortName(b))
+        })
+        return devices
+    }
+
+    // Simge gliflerinin doğru fonttan geldiğinden emin ol
+    readonly property string iconFont: "MesloLGS Nerd Font"
+
+    readonly property string icon: root.adapter && root.adapter.enabled ? "" : ""
+    readonly property color iconColor: {
+        if (!root.adapter || !root.adapter.enabled) return Theme.fgMuted
+        if (root.connected) return Theme.accent
+        return Theme.fg
+    }
+
+    function batteryLevelColor(percent) {
+        if (percent <= 20) return Theme.error
+        if (percent <= 40) return Theme.warning
+        return Theme.fgMuted
+    }
+
+    readonly property color batteryColor: root.batteryLevelColor(root.batteryPercent)
+
+    function statusText(device) {
+        if (device.connected) return "Connected"
+        if (device.pairing) return "Pairing…"
+        if (device.state === BluetoothDeviceState.Connecting) return "Connecting…"
+        if (device.state === BluetoothDeviceState.Disconnecting) return "Disconnecting…"
+        if (device.paired) return "Paired"
+        return "Not paired"
+    }
+
+    function actionText(device) {
+        if (device.connected) return "Disconnect"
+        if (device.pairing) return "Cancel"
+        if (device.paired) return "Connect"
+        return "Pair"
+    }
+
+    function deviceIcon(device) {
+        const icon = (device.icon || "").toLowerCase()
+        if (icon.indexOf("headset") !== -1 || icon.indexOf("headphone") !== -1 || icon.indexOf("audio") !== -1)
+            return ""
+        if (icon.indexOf("keyboard") !== -1)
+            return ""
+        if (icon.indexOf("mouse") !== -1)
+            return ""
+        if (icon.indexOf("phone") !== -1)
+            return ""
+        if (icon.indexOf("computer") !== -1 || icon.indexOf("laptop") !== -1)
+            return ""
+        if (icon.indexOf("game") !== -1)
+            return ""
+        return ""
+    }
+
+    // ── Bardaki görünüm ─────────────────────────────────────────────────────
+    RowLayout {
+        id: barRow
         anchors.centerIn: parent
-        text: root.adapter && root.adapter.enabled ? "" : ""
-        font.pixelSize: 16
-        color: Theme.fg
+        spacing: 3
+
+        Text {
+            text: root.icon
+            font.pixelSize: 14
+            font.family: root.iconFont
+            color: root.iconColor
+        }
+
+        Text {
+            visible: root.hasBattery
+            text: root.batteryPercent + "%"
+            font.pixelSize: 10
+            color: root.batteryColor
+        }
+    }
+
+    // Cihaz durumu değişince bardaki bilgiyi tazele
+    Repeater {
+        model: Bluetooth.devices
+
+        Item {
+            required property var modelData
+            visible: false
+
+            Connections {
+                target: modelData
+                function onConnectedChanged() { root.revision++ }
+                function onBatteryAvailableChanged() { root.revision++ }
+                function onPairingChanged() { root.revision++ }
+                function onPairedChanged() { root.revision++ }
+                function onNameChanged() { root.revision++ }
+                function onDeviceNameChanged() { root.revision++ }
+            }
+        }
     }
 
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: btMenu.visible ? btMenu.visible = false : btMenu.visible = true
+        onClicked: {
+            btMenu.visible = !btMenu.visible
+        }
     }
 
     Item {
@@ -33,11 +172,12 @@ Item {
         height: 1
     }
 
+    // ── Cihaz menüsü ────────────────────────────────────────────────────────
     PopupWindow {
         id: btMenu
         visible: false
-        implicitWidth: 280
-        implicitHeight: 350
+        implicitWidth: 300
+        implicitHeight: 420
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -47,6 +187,11 @@ Item {
 
         color: "transparent"
 
+        onVisibleChanged: {
+            if (!visible && root.adapter)
+                root.adapter.discovering = false
+        }
+
         PopupContent {
             popupWindow: btMenu
 
@@ -55,6 +200,7 @@ Item {
                 anchors.margins: 10
                 spacing: 8
 
+                // Başlık + açma/kapama düğmesi
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -65,6 +211,13 @@ Item {
                         font.bold: true
                         color: Theme.fg
                     }
+
+                    Text {
+                        text: !root.adapter ? "No adapter" : (root.adapter.enabled ? "On" : "Off")
+                        font.pixelSize: 10
+                        color: Theme.fgMuted
+                    }
+
                     Item {
                         Layout.fillWidth: true
                     }
@@ -72,9 +225,13 @@ Item {
                     Rectangle {
                         id: toggle
                         width: 40
-                        height: 20
-                        radius: 10
-                        color: root.adapter && root.adapter.enabled ? Theme.accent : "#555555"
+                        height: 22
+                        radius: 11
+                        color: root.adapter && root.adapter.enabled ? Theme.accent : Theme.surfaceVariant
+                        border.color: Theme.border
+                        border.width: 1
+                        opacity: root.adapter ? 1 : 0.5
+
                         Behavior on color {
                             ColorAnimation {
                                 duration: 150
@@ -86,7 +243,7 @@ Item {
                             height: 16
                             radius: 8
                             color: "#FFFFFF"
-                            x: root.adapter && root.adapter.enabled ? toggle.width - width - 2 : 2
+                            x: root.adapter && root.adapter.enabled ? toggle.width - width - 3 : 3
                             y: 2
                             Behavior on x {
                                 NumberAnimation {
@@ -97,11 +254,55 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            enabled: root.adapter !== null
+                            onClicked: root.adapter.enabled = !root.adapter.enabled
+                        }
+                    }
+                }
+
+                // Tarama çubuğu
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    visible: root.adapter && root.adapter.enabled
+
+                    Rectangle {
+                        width: scanLabel.implicitWidth + 18
+                        height: 24
+                        radius: 6
+                        color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
+                        border.color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.border
+                        border.width: 1
+
+                        Text {
+                            id: scanLabel
+                            anchors.centerIn: parent
+                            text: root.adapter && root.adapter.discovering ? "Stop Scan" : "Scan"
+                            font.pixelSize: 10
+                            color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.fg
+                        }
+
+                        MouseArea {
+                            id: scanMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (root.adapter)
-                                    root.adapter.enabled = !root.adapter.enabled;
+                                    root.adapter.discovering = !root.adapter.discovering
                             }
                         }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: deviceList.count + (deviceList.count === 1 ? " device" : " devices")
+                        font.pixelSize: 10
+                        color: Theme.fgMuted
                     }
                 }
 
@@ -109,74 +310,159 @@ Item {
                     Layout.fillWidth: true
                     height: 1
                     color: Theme.surface
+                    visible: root.adapter && root.adapter.enabled
                 }
 
-                Text {
-                    text: root.adapter && root.adapter.enabled ? "Devices" : "Bluetooth off"
-                    font.pixelSize: 11
-                    color: Theme.fgMuted
-                }
-
-                ListView {
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    model: root.adapter ? root.adapter.devices : null
-                    spacing: 4
 
-                    delegate: Rectangle {
-                        required property var modelData
-                        width: parent.width
-                        height: 36
-                        color: modelData.connected ? Theme.surfaceVariant : "transparent"
-                        radius: 6
+                    ListView {
+                        id: deviceList
+                        anchors.fill: parent
+                        visible: root.adapter && root.adapter.enabled
+                        clip: true
+                        model: root.sortedDevices
+                        spacing: 4
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 6
-                            spacing: 6
+                        delegate: Rectangle {
+                            id: deviceRow
+                            required property var modelData
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 1
+                            readonly property bool hasBattery: modelData.connected
+                                && modelData.batteryAvailable
+                                && modelData.battery >= 0
+
+                            width: ListView.view ? ListView.view.width : 0
+                            height: 54
+                            radius: 8
+                            color: rowHover.hovered
+                                ? Theme.surfaceVariant
+                                : (modelData.connected ? Theme.surface : "transparent")
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
 
                                 Text {
-                                    text: modelData.name || modelData.deviceName || modelData.address || "Unknown"
-                                    font.pixelSize: 12
-                                    color: Theme.fg
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-
-                                Text {
-                                    text: modelData.connected ? "Connected" : (modelData.pairing ? "Pairing..." : (modelData.paired ? "Paired" : "Unpaired"))
-                                    font.pixelSize: 10
+                                    text: root.deviceIcon(modelData)
+                                    font.pixelSize: 16
+                                    font.family: root.iconFont
                                     color: modelData.connected ? Theme.accent : Theme.fgMuted
                                 }
-                            }
 
-                            Rectangle {
-                                visible: modelData.paired || modelData.connected
-                                width: 50
-                                height: 24
-                                radius: 4
-                                color: modelData.connected ? "#33F38BA8" : Theme.surface
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 3
 
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData.connected ? "Connected" : "Connect"
-                                    font.pixelSize: 8
-                                    color: modelData.connected ? "#F38BA8" : Theme.fg
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.name || modelData.deviceName
+                                            || modelData.address || "Unknown device"
+                                        font.pixelSize: 12
+                                        font.bold: modelData.connected
+                                        color: Theme.fg
+                                        elide: Text.ElideRight
+                                    }
+
+                                    RowLayout {
+                                        spacing: 4
+
+                                        Text {
+                                            text: root.statusText(modelData)
+                                            font.pixelSize: 10
+                                            color: modelData.connected ? Theme.accent : Theme.fgMuted
+                                        }
+
+                                        Rectangle {
+                                            visible: deviceRow.hasBattery
+                                            width: 34
+                                            height: 4
+                                            radius: 2
+                                            color: Theme.surfaceVariant
+
+                                            Rectangle {
+                                                width: parent.width * Math.max(0, Math.min(1, modelData.battery))
+                                                height: parent.height
+                                                radius: 2
+                                                color: root.batteryColor
+                                            }
+                                        }
+
+                                        Text {
+                                            visible: deviceRow.hasBattery
+                                            text: Math.round(modelData.battery * 100) + "%"
+                                            font.pixelSize: 9
+                                            color: Theme.fgMuted
+                                        }
+                                    }
                                 }
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        modelData.connected ? modelData.disconnect() : modelData.connect();
+                                Rectangle {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    width: actionLabel.implicitWidth + 16
+                                    height: 24
+                                    radius: 6
+                                    color: modelData.connected
+                                        ? (actionMouse.containsMouse ? Theme.surfaceVariant : Theme.surface)
+                                        : (actionMouse.containsMouse
+                                            ? Qt.lighter(Theme.accent, 1.15)
+                                            : Theme.accent)
+                                    border.color: modelData.connected ? Theme.border : "transparent"
+                                    border.width: 1
+
+                                    Text {
+                                        id: actionLabel
+                                        anchors.centerIn: parent
+                                        text: root.actionText(modelData)
+                                        font.pixelSize: 10
+                                        color: modelData.connected ? Theme.error : Theme.accentFg
+                                    }
+
+                                    MouseArea {
+                                        id: actionMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (modelData.connected)
+                                                modelData.disconnect()
+                                            else if (modelData.pairing)
+                                                modelData.cancelPair()
+                                            else if (modelData.paired)
+                                                modelData.connect()
+                                            else
+                                                modelData.pair()
+                                        }
                                     }
                                 }
                             }
+
+                            HoverHandler {
+                                id: rowHover
+                            }
                         }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        width: parent.width - 20
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        visible: !root.adapter || !root.adapter.enabled || deviceList.count === 0
+                        text: {
+                            if (!root.adapter)
+                                return "No Bluetooth adapter found"
+                            if (!root.adapter.enabled)
+                                return "Bluetooth is off.\nUse the switch to turn it on."
+                            if (root.adapter.discovering)
+                                return "Searching for nearby devices…"
+                            return "No devices found.\nPress \"Scan\" to search."
+                        }
+                        font.pixelSize: 11
+                        color: Theme.fgMuted
+                        lineHeight: 1.2
                     }
                 }
             }
