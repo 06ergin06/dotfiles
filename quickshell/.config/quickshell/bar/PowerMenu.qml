@@ -47,8 +47,8 @@ Item {
     PopupWindow {
         id: powerMenu
         visible: false
-        implicitWidth: 210
-        implicitHeight: 282
+        implicitWidth: 230
+        implicitHeight: 300
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -63,23 +63,36 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 4
+                anchors.margins: 14
+                spacing: 8
 
-                Text {
-                    Layout.leftMargin: 4
-                    Layout.bottomMargin: 4
-                    text: "POWER"
-                    font.family: Theme.dot
-                    font.pixelSize: 20
-                    color: Theme.fg
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: "POWER"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
+                        color: Theme.fg
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: "SESSION"
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
+                        color: Theme.fgMuted
+                    }
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    Layout.bottomMargin: 4
-                    color: Theme.surface
+                    color: Theme.border
                 }
 
                 Repeater {

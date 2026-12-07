@@ -39,8 +39,8 @@ Item {
     PopupWindow {
         id: nlMenu
         visible: false
-        implicitWidth: 220
-        implicitHeight: 140
+        implicitWidth: 260
+        implicitHeight: 180
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -55,46 +55,105 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
+                anchors.margins: 14
+                spacing: 10
 
-                Text {
-                    text: "Night Light: " + currentTemp + "K"
-                    font.pixelSize: 12; color: Theme.fg
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: "NIGHT LIGHT"
+                        font.family: Theme.dot
+                        font.pixelSize: 20
+                        color: Theme.fg
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: root.active ? "ON" : "OFF"
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
+                        color: root.active ? Theme.accent : Theme.fgMuted
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: "TEMPERATURE"
+                        font.family: Theme.mono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1
+                        color: Theme.fgMuted
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: root.currentTemp + "K"
+                        font.family: Theme.dot
+                        font.pixelSize: 12
+                        color: Theme.fg
+                    }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
 
-                    Text { text: "\u2600\uFE0F"; font.pixelSize: 12; color: Theme.fgMuted }
+                    Text {
+                        text: "󰖨"
+                        font.family: Theme.iconFont
+                        font.pixelSize: 14
+                        color: Theme.fgMuted
+                    }
 
                     SliderBar {
                         Layout.fillWidth: true
-                        sliderValue: (currentTemp - 3000) / (6500 - 3000)
+                        sliderValue: (root.currentTemp - 3000) / (6500 - 3000)
                         trackColor: Theme.accent
                         onMoved: {
-                            var temp = Math.round(3000 + sliderValue * (6500 - 3000))
+                            const temp = Math.round(3000 + sliderValue * (6500 - 3000))
                             root.setTemp(temp)
                         }
                     }
 
-                    Text { text: "\uD83C\uDF19"; font.pixelSize: 12; color: Theme.fgMuted }
+                    Text {
+                        text: "󰖔"
+                        font.family: Theme.iconFont
+                        font.pixelSize: 14
+                        color: Theme.fgMuted
+                    }
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     height: 30
-                    radius: 6
+                    radius: Theme.controlRadius
                     color: root.active ? Theme.accent : Theme.surface
                     border.color: root.active ? Theme.accent : Theme.border
                     border.width: 1
 
                     Text {
                         anchors.centerIn: parent
-                        text: root.active ? "\uD83C\uDF19  Turn Off" : "\u2600\uFE0F  Turn On"
-                        font.pixelSize: 12
-                        color: root.active ? Theme.accentFg : Theme.fgMuted
+                        text: root.active ? "TURN OFF" : "TURN ON"
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 0.5
+                        color: root.active ? Theme.accentFg : Theme.fg
                     }
 
                     MouseArea {

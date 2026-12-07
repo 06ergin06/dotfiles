@@ -399,8 +399,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 6
+                anchors.margins: 14
+                spacing: 10
 
                 // Başlık
                 RowLayout {
@@ -408,25 +408,19 @@ Item {
                     spacing: 6
 
                     Text {
-                        text: root.deviceGlyph
-                        font.pixelSize: 16
-                        font.family: Theme.iconFont
-                        color: root.anyConnected ? Theme.accent : Theme.fgMuted
-                    }
-                    Text {
-                        text: "KDE Connect"
-                        font.family: Theme.ui
-                        font.pixelSize: 15
-                        font.weight: Font.Medium
+                        text: "KDE CONNECT"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
                         color: Theme.fg
                         Layout.fillWidth: true
                     }
                     Text {
-                        text: root.devices.length === 0
+                        text: (root.devices.length === 0
                             ? "No devices"
-                            : root.connectedCount + "/" + root.devices.length + " connected"
+                            : root.connectedCount + "/" + root.devices.length + " connected").toUpperCase()
                         font.family: Theme.mono
                         font.pixelSize: 8
+                        font.letterSpacing: 1
                         color: root.anyConnected ? Theme.accent : Theme.fgMuted
                     }
                 }
@@ -605,9 +599,10 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: root.refreshing ? "Refreshing…" : "Refresh"
-                        font.family: Theme.ui
-                        font.pixelSize: 10
+                        text: (root.refreshing ? "Refreshing…" : "Refresh").toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 0.5
                         color: Theme.fg
                     }
 
