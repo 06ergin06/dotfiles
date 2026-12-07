@@ -15,6 +15,7 @@ ShellRoot {
 
     Bar {
         id: bar
+        onClockClicked: media.toggle()
     }
 
     NotificationRoot {}

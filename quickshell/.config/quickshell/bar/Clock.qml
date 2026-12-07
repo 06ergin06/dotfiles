@@ -12,6 +12,8 @@ Item {
     property string timeString: ""
     property string dateString: ""
 
+    signal clicked()
+
     Timer {
         id: clockTimer
         interval: 60000
@@ -25,6 +27,12 @@ Item {
             clockTimer.interval = (60 - now.getSeconds()) * 1000 - now.getMilliseconds()
             clockTimer.running = true
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
     }
 
     ColumnLayout {

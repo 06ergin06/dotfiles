@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -23,10 +24,13 @@ PanelWindow {
 
     screen: activeScreen
 
+    anchors.top: true
     anchors.left: true
+    margins.top: 8
+    margins.left: Math.max(0, ((win.screen ? win.screen.width : 1920) - Theme.popupWidth) / 2)
 
-    implicitWidth: 280
-    implicitHeight: 340
+    implicitWidth: Theme.popupWidth
+    implicitHeight: 420
     color: "transparent"
 
     // Wayland Layer Shell settings
@@ -40,6 +44,7 @@ PanelWindow {
     function toggle() {
         if (active) {
             active = false;
+            win.visible = false;
         } else {
             // Refresh before showing so the overlay never opens with stale
             // metadata/artwork from the last time it was visible.
@@ -57,6 +62,32 @@ PanelWindow {
     property string trackArt: ""
     property int activeArt: 0 // 0 = placeholder, 1 = art1, 2 = art2
     property var player: null
+    property real currentPosition: 0
+
+    function toSeconds(value) {
+        if (!value || value <= 0) return 0
+        return value > 100000 ? value / 1000000 : value
+    }
+
+    function fmtTime(value) {
+        const seconds = Math.max(0, Math.floor(win.toSeconds(value)))
+        const minutes = Math.floor(seconds / 60)
+        return minutes + ":" + String(seconds % 60).padStart(2, "0")
+    }
+
+    readonly property real progress: {
+        const p = win.player
+        const total = p ? win.toSeconds(p.length) : 0
+        if (total <= 0) return 0
+        return Math.max(0, Math.min(1, win.currentPosition / total))
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: win.visible && win.player && win.playbackStatus === "Playing"
+        onTriggered: if (win.player) win.currentPosition = win.toSeconds(win.player.position)
+    }
 
     onTrackArtChanged: {
         if (trackArt === "") {
@@ -146,6 +177,7 @@ PanelWindow {
             trackTitle = "No media playing";
             trackArtist = "";
             trackArt = "";
+            currentPosition = 0;
             return;
         }
 
@@ -178,6 +210,7 @@ PanelWindow {
 
         trackTitle = newTitle;
         trackArtist = newArtist;
+        currentPosition = toSeconds(chosen.position);
     }
 
     Repeater {
@@ -205,100 +238,133 @@ PanelWindow {
 
     Rectangle {
         id: card
-        width: 260
-        height: 320
+        anchors.fill: parent
         radius: Theme.panelRadius
         color: Theme.surface
         border.color: Theme.border
         border.width: 1
 
-        anchors.verticalCenter: parent.verticalCenter
-        x: active ? 10 : -width - 20
-
-        Behavior on x {
-            NumberAnimation {
-                duration: 350
-                easing.type: Easing.OutQuint
-            }
+        opacity: win.active ? 1 : 0
+        scale: win.active ? 1 : 0.97
+        transformOrigin: Item.Top
+        Behavior on opacity {
+            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
         }
-
-        onXChanged: {
-            if (!active && x <= -width) {
-                win.visible = false;
-            }
+        Behavior on scale {
+            NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
         }
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 16
-            spacing: 14
+            spacing: 7
 
-            // Album Art Container (Centered, Square)
-            Rectangle {
-                width: 170
-                height: 170
-                radius: Theme.cardRadius
-                color: Theme.surface
-                clip: true
-                Layout.alignment: Qt.AlignHCenter
+            RowLayout {
+                Layout.fillWidth: true
 
-                // First image layer for cross-fade
-                Image {
-                    id: art1
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    cache: true
-                    sourceSize.width: 340
-                    sourceSize.height: 340
-                    opacity: win.activeArt === 1 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                    onStatusChanged: {
-                        // Only promote art1 when it is the one we just loaded
-                        // into (i.e. activeArt was NOT already 1).
-                        if (status === Image.Ready && win.activeArt !== 1) {
-                            win.activeArt = 1;
-                        }
-                    }
-                }
-
-                // Second image layer for cross-fade
-                Image {
-                    id: art2
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    cache: true
-                    sourceSize.width: 340
-                    sourceSize.height: 340
-                    opacity: win.activeArt === 2 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                    onStatusChanged: {
-                        // Only promote art2 when it is the one we just loaded
-                        // into (i.e. activeArt was NOT already 2).
-                        if (status === Image.Ready && win.activeArt !== 2) {
-                            win.activeArt = 2;
-                        }
-                    }
-                }
-
-                // Placeholder icon
                 Text {
-                    anchors.centerIn: parent
-                    text: ""
-                    font.pixelSize: 48
-                    font.family: Theme.iconFont
-                    color: Theme.fgMuted
-                    opacity: win.activeArt === 0 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                    text: "NOW PLAYING"
+                    font.family: Theme.dot
+                    font.pixelSize: 22
+                    color: Theme.fg
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Text {
+                    text: win.playbackStatus.toUpperCase()
+                    font.family: Theme.mono
+                    font.pixelSize: 8
+                    font.letterSpacing: 1.2
+                    color: win.playbackStatus === "Playing" ? Theme.accent : Theme.fgMuted
                 }
             }
 
-            // Metadata info (Centered Text)
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: Theme.border
+            }
+
+            Item {
+                id: artArea
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: 196
+                implicitHeight: 196
+
+                // Kapağın arkasında yumuşak renk halesi
+                Image {
+                    anchors.centerIn: parent
+                    width: 216
+                    height: 216
+                    source: win.trackArt
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: win.trackArt !== "" ? 0.55 : 0
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blur: 0.9
+                        saturation: -0.25
+                    }
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                }
+
+                Item {
+                    id: artFrame
+                    anchors.centerIn: parent
+                    width: 180
+                    height: 180
+                    clip: true
+
+                        Image {
+                            id: art1
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            smooth: true
+                            mipmap: true
+                            cache: true
+                            sourceSize.width: 352
+                            sourceSize.height: 352
+                            opacity: win.activeArt === 1 ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                            onStatusChanged: {
+                                if (status === Image.Ready && win.activeArt !== 1)
+                                    win.activeArt = 1;
+                            }
+                        }
+
+                        Image {
+                            id: art2
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            smooth: true
+                            mipmap: true
+                            cache: true
+                            sourceSize.width: 352
+                            sourceSize.height: 352
+                            opacity: win.activeArt === 2 ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                            onStatusChanged: {
+                                if (status === Image.Ready && win.activeArt !== 2)
+                                    win.activeArt = 2;
+                            }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: ""
+                            font.pixelSize: 42
+                            font.family: Theme.iconFont
+                            color: Theme.fgMuted
+                            opacity: win.activeArt === 0 ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                        }
+                }
+            }
+
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
@@ -308,7 +374,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: win.trackTitle
                     font.family: Theme.ui
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                     font.weight: Font.Medium
                     color: Theme.fg
                     horizontalAlignment: Text.AlignHCenter
@@ -327,16 +393,54 @@ PanelWindow {
                 }
             }
 
-            // Playback Controls (Centered Buttons)
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: win.player && win.player.positionSupported && win.player.lengthSupported
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 4
+                    radius: 2
+                    color: Theme.surfaceVariant
+
+                    Rectangle {
+                        width: parent.width * win.progress
+                        height: parent.height
+                        radius: 2
+                        color: Theme.accent
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: win.fmtTime(win.currentPosition)
+                        font.family: Theme.mono
+                        font.pixelSize: 7
+                        color: Theme.fgMuted
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Text {
+                        text: win.fmtTime(win.player ? win.player.length : 0)
+                        font.family: Theme.mono
+                        font.pixelSize: 7
+                        color: Theme.fgMuted
+                    }
+                }
+            }
+
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 24
+                spacing: 22
 
-                // Previous Button
                 Rectangle {
-                    width: 32
-                    height: 32
-                    radius: 16
+                    width: 34
+                    height: 34
+                    radius: 17
                     color: prevMa.containsMouse ? Theme.surfaceVariant : "transparent"
 
                     Text {
@@ -356,17 +460,16 @@ PanelWindow {
                     }
                 }
 
-                // Play/Pause Button
                 Rectangle {
-                    width: 36
-                    height: 36
-                    radius: 18
-                    color: Theme.surface
+                    width: 40
+                    height: 40
+                    radius: 20
+                    color: playMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceVariant
 
                     Text {
                         anchors.centerIn: parent
                         text: win.playbackStatus === "Playing" ? "" : ""
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                         font.family: Theme.iconFont
                         color: playMa.containsMouse ? Theme.accent : Theme.fg
                     }
@@ -380,11 +483,10 @@ PanelWindow {
                     }
                 }
 
-                // Next Button
                 Rectangle {
-                    width: 32
-                    height: 32
-                    radius: 16
+                    width: 34
+                    height: 34
+                    radius: 17
                     color: nextMa.containsMouse ? Theme.surfaceVariant : "transparent"
 
                     Text {
@@ -403,6 +505,18 @@ PanelWindow {
                         onClicked: { if (win.player) win.player.next() }
                     }
                 }
+            }
+
+            Item { Layout.fillHeight: true }
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: win.player && win.player.identity ? win.player.identity.toUpperCase() : ""
+                font.family: Theme.mono
+                font.pixelSize: 7
+                font.letterSpacing: 1
+                color: Theme.fgFaint
+                visible: text !== ""
             }
         }
     }

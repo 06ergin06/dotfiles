@@ -1,5 +1,6 @@
 singleton Theme 1.0 Theme.qml
 singleton DnDManager 1.0 DnDManager.qml
+singleton NotificationStore 1.0 NotificationStore.qml
 singleton NightLightService 1.0 NightLightService.qml
 ActiveWindow 1.0 ActiveWindow.qml
 Bar 1.0 Bar.qml
@@ -9,6 +10,7 @@ Brightness 1.0 Brightness.qml
 Clipboard 1.0 Clipboard.qml
 Clock 1.0 Clock.qml
 DoNotDisturb 1.0 DoNotDisturb.qml
+Notifications 1.0 Notifications.qml
 EmojiSelector 1.0 EmojiSelector.qml
 KdeConnect 1.0 KdeConnect.qml
 Launcher 1.0 Launcher.qml

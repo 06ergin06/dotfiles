@@ -13,10 +13,13 @@ Rectangle {
     implicitHeight: layout.implicitHeight + 20
 
     radius: Theme.cardRadius
-    color: Theme.background
-    border.color: Theme.borderAccent
+    color: Theme.surface
+    border.color: Theme.border
     border.width: 1
     clip: false
+
+    opacity: 0
+    Component.onCompleted: opacity = 1
 
     property bool hovered: false
     property bool isDismissing: false
@@ -46,8 +49,10 @@ Rectangle {
             Rectangle {
                 width: 22
                 height: 22
-                radius: 11
-                color: Theme.accent
+                radius: Theme.controlRadius
+                color: Theme.surfaceVariant
+                border.color: Theme.border
+                border.width: 1
 
                 Text {
                     anchors.centerIn: parent
@@ -56,19 +61,19 @@ Rectangle {
                         return name.charAt(0).toUpperCase()
                     }
                     font.family: Theme.ui
-                    font.pixelSize: 11
+                    font.pixelSize: 10
                     font.weight: Font.Bold
-                    color: Theme.accentFg
+                    color: Theme.fg
                 }
             }
 
             Text {
                 Layout.fillWidth: true
-                text: bubble.notification.appName || "Unknown"
-                font.family: Theme.ui
-                font.pixelSize: 11
-                font.weight: Font.Medium
-                color: Theme.accent
+                text: (bubble.notification.appName || "Unknown").toUpperCase()
+                font.family: Theme.mono
+                font.pixelSize: 7
+                font.letterSpacing: 0.8
+                color: Theme.fgMuted
                 elide: Text.ElideRight
             }
 
@@ -107,7 +112,7 @@ Rectangle {
             font.family: Theme.ui
             font.pixelSize: 11
             font.weight: Font.Normal
-            color: Theme.fg
+            color: Theme.fgMuted
             wrapMode: Text.Wrap
             maximumLineCount: 5
             elide: Text.ElideRight

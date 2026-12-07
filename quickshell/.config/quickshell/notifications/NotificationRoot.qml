@@ -36,6 +36,7 @@ Scope {
         onNotification: (notification) => {
             if (DnDManager.dndEnabled) return
             notification.tracked = true
+            NotificationStore.add(notification)
 
             var bubble = bubbleComponent.createObject(notifColumn, {
                 notification: notification

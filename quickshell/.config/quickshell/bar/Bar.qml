@@ -8,6 +8,7 @@ Scope {
     id: root
     property alias emojiSelector: emojiHandler
     property alias clipboard: clipHandler
+    signal clockClicked()
     property var brightnessItems: []
     property var volumeItems: []
 
@@ -133,8 +134,8 @@ Scope {
                             Caffeine { id: cafItem; anchors.centerIn: parent }
                         }
                         PillButton {
-                            implicitWidth: dndItem.implicitWidth + Theme.pillPaddingH * 2
-                            DoNotDisturb { id: dndItem; anchors.centerIn: parent }
+                            implicitWidth: notifItem.implicitWidth + Theme.pillPaddingH * 2
+                            Notifications { id: notifItem; anchors.centerIn: parent; barWindow: win }
                         }
                         PillButton {
                             visible: kdeItem.anyConnected
@@ -152,6 +153,7 @@ Scope {
                 Clock {
                     anchors.centerIn: parent
                     z: 1
+                    onClicked: root.clockClicked()
                 }
             }
         }
