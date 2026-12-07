@@ -48,18 +48,20 @@ Item {
 
                 readonly property bool active: modelData.focused
 
-                width: 14
-                height: 14
-                radius: 7
+                implicitWidth: active ? 26 : 7
+                implicitHeight: 7
+                Layout.preferredWidth: active ? 26 : 7
+                Layout.preferredHeight: 7
+                radius: 3.5
                 scale: dotMouse.containsMouse ? 1.15 : 1
 
                 color: active
-                    ? Theme.accent
+                    ? Theme.fg
                     : (dotMouse.containsMouse ? Theme.fg : Theme.fgMuted)
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: 150
+                        duration: 200
                     }
                 }
 

@@ -1,32 +1,37 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
+import Quickshell
+import Quickshell.Wayland
 
-// ── Aktif pencere başlığı ─────────────────────────────────────────────────────
+// ── Aktif pencere başlığı ────────────────────────────────────────────────────
 Item {
     id: root
 
-    implicitWidth: label.implicitWidth + 8
+    implicitWidth: Math.min(label.implicitWidth, 260)
     implicitHeight: label.implicitHeight
 
-    readonly property string title: {
-        const win = Hyprland.focusedWindow;
-        if (!win)
-            return "";
-        return win.class || win.title || "";
+    readonly property var win: ToplevelManager.activeToplevel
+    readonly property string appId: root.win ? (root.win.appId || "") : ""
+    readonly property string title: root.win ? (root.win.title || "") : ""
+
+    readonly property string labelText: {
+        if (root.appId !== "" && root.title !== "")
+            return root.appId + " · " + root.title
+        return root.title || root.appId
     }
 
     Text {
         id: label
         anchors.centerIn: parent
 
-        text: root.title
+        text: root.labelText
         elide: Text.ElideRight
         maximumLineCount: 1
-        width: Math.min(implicitWidth, 300)
+        width: Math.min(implicitWidth, 260)
 
-        color: Theme.fg
-        font.pixelSize: 13
+        color: Theme.fgMuted
+        font.family: Theme.ui
+        font.pixelSize: 10
         font.weight: Font.Medium
 
         Behavior on opacity {
@@ -34,6 +39,6 @@ Item {
                 duration: 150
             }
         }
-        opacity: root.title !== "" ? 1 : 0
+        opacity: root.labelText !== "" ? 1 : 0
     }
 }

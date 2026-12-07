@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// ── Saat & Tarih ──────────────────────────────────────────────────────────────
+// ── Saat & Tarih (Glyph) ────────────────────────────────────────────────────
 Item {
     id: root
 
@@ -11,7 +11,6 @@ Item {
 
     property string timeString: ""
     property string dateString: ""
-    property bool showDate: false
 
     Timer {
         id: clockTimer
@@ -20,28 +19,34 @@ Item {
         repeat: false
         triggeredOnStart: true
         onTriggered: {
-            let d = new Date()
-            root.timeString = Qt.formatTime(d, "HH:mm")
-            root.dateString = Qt.formatDate(d, "ddd, d MMM")
-            let now = new Date()
-            let msToNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds()
-            clockTimer.interval = msToNextMinute
+            const now = new Date()
+            root.timeString = Qt.formatTime(now, "HH:mm")
+            root.dateString = Qt.formatDate(now, "ddd d").toUpperCase()
+            clockTimer.interval = (60 - now.getSeconds()) * 1000 - now.getMilliseconds()
             clockTimer.running = true
         }
     }
 
-    Text {
+    ColumnLayout {
         id: col
         anchors.centerIn: parent
-        text: root.showDate ? root.dateString : root.timeString
-        font.pixelSize: root.showDate ? 11 : 14
-        font.weight: Font.DemiBold
-        color: root.showDate ? Theme.fgMuted : Theme.fg
-    }
+        spacing: -2
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.showDate = !root.showDate
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: root.timeString
+            font.family: Theme.dot
+            font.pixelSize: 20
+            color: Theme.fg
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: root.dateString
+            font.family: Theme.mono
+            font.pixelSize: 7
+            font.letterSpacing: 1.2
+            color: Theme.fgMuted
+        }
     }
 }

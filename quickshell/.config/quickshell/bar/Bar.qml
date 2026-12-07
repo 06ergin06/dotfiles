@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 
-// ── Bar Penceresi ─────────────────────────────────────────────────────────────
+// ── Bar Penceresi (Glyph-lite) ──────────────────────────────────────────────
 Scope {
     id: root
     property alias emojiSelector: emojiHandler
@@ -60,110 +60,98 @@ Scope {
             required property var modelData
             screen: modelData
 
-            // Katman ayarları
             anchors {
                 top: true
                 left: true
                 right: true
             }
-            exclusiveZone: Theme.barHeight   // Pencereler barın tam altında açılsın
+            exclusiveZone: Theme.barHeight
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             implicitHeight: Theme.barHeight
             color: "transparent"
 
-            // ── Dış kapsayıcı ───────────────────────────────────
-            Item {
+            Rectangle {
+                id: pill
                 anchors.fill: parent
+                radius: Theme.barRadius
+                color: Theme.surface
+                border.color: Theme.border
+                border.width: 1
 
-                Rectangle {
-                    anchors {
-                        top: parent.top
-                        left: parent.left
-                        right: parent.right
-                    }
-                    height: Theme.barHeight
-                    radius: Theme.barRadius
-                    color: Theme.background
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.barPaddingH
+                    anchors.rightMargin: Theme.barPaddingH
+                    spacing: 0
 
+                    // ── Sol: mark, workspace'ler, pencere başlığı ────────────
                     RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.barPaddingH
-                        anchors.rightMargin: Theme.barPaddingH
-                        anchors.topMargin: Theme.barPaddingV
-                        anchors.bottomMargin: Theme.barPaddingV
-                        spacing: 0
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Theme.itemSpacing
 
-                        RowLayout {
-                            id: leftSection
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: Theme.itemSpacing
-                            Workspaces {}
-                        }
+                        Workspaces {}
 
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        RowLayout {
-                            id: rightSection
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 4
-
-                            PillButton {
-                                implicitWidth: awItem.implicitWidth + Theme.pillPaddingH * 2
-                                visible: awItem.title !== ""
-                                ActiveWindow { id: awItem; anchors.centerIn: parent }
-                            }
-                            PillButton {
-                                implicitWidth: netItem.implicitWidth + Theme.pillPaddingH * 2
-                                Network { id: netItem; anchors.centerIn: parent; barWindow: win }
-                            }
-                            PillButton {
-                                implicitWidth: btItem.implicitWidth + Theme.pillPaddingH * 2
-                                Bluetooth { id: btItem; anchors.centerIn: parent; barWindow: win }
-                            }
-                            PillButton {
-                                implicitWidth: cafItem.implicitWidth + Theme.pillPaddingH * 2
-                                Caffeine { id: cafItem; anchors.centerIn: parent }
-                            }
-                            PillButton {
-                                implicitWidth: dndItem.implicitWidth + Theme.pillPaddingH * 2
-                                DoNotDisturb { id: dndItem; anchors.centerIn: parent }
-                            }
-                            PillButton {
-                                implicitWidth: volItem.implicitWidth + Theme.pillPaddingH * 2
-                                Volume { id: volItem; anchors.centerIn: parent; barWindow: win; Component.onCompleted: root.volumeItems.push(this) }
-                            }
-                            PillButton {
-                                implicitWidth: brItem.implicitWidth + Theme.pillPaddingH * 2
-                                Brightness { id: brItem; anchors.centerIn: parent; barWindow: win; Component.onCompleted: root.brightnessItems.push(this) }
-                            }
-                            PillButton {
-                                implicitWidth: batItem.implicitWidth + Theme.pillPaddingH * 2
-                                Battery { id: batItem; anchors.centerIn: parent }
-                            }
-                            PillButton {
-                                implicitWidth: ppItem.implicitWidth + Theme.pillPaddingH * 2
-                                PowerProfile { id: ppItem; anchors.centerIn: parent }
-                            }
-                            PillButton {
-                                implicitWidth: kdeItem.implicitWidth + Theme.pillPaddingH * 2
-                                KdeConnect { id: kdeItem; anchors.centerIn: parent; barWindow: win }
-                            }
-                            PillButton {
-                                implicitWidth: powerItem.implicitWidth + Theme.pillPaddingH * 2
-                                PowerMenu { id: powerItem; anchors.centerIn: parent; barWindow: win }
-                            }
+                        ActiveWindow {
+                            id: awItem
+                            visible: awItem.labelText !== ""
                         }
                     }
 
-                    // Saati tüm barın tam merkezine sabitliyoruz (sol-sağ bölümlerin uzunluklarından bağımsız)
-                    Clock {
-                        anchors.centerIn: parent
-                        z: 1
+                    Item {
+                        Layout.fillWidth: true
                     }
+
+                    // ── Sağ: sade tray ──────────────────────────────────────
+                    RowLayout {
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 2
+
+                        PillButton {
+                            implicitWidth: netItem.implicitWidth + Theme.pillPaddingH * 2
+                            Network { id: netItem; anchors.centerIn: parent; barWindow: win }
+                        }
+                        PillButton {
+                            implicitWidth: btItem.implicitWidth + Theme.pillPaddingH * 2
+                            Bluetooth { id: btItem; anchors.centerIn: parent; barWindow: win }
+                        }
+                        PillButton {
+                            implicitWidth: volItem.implicitWidth + Theme.pillPaddingH * 2
+                            Volume { id: volItem; anchors.centerIn: parent; barWindow: win; Component.onCompleted: root.volumeItems.push(this) }
+                        }
+                        PillButton {
+                            implicitWidth: brItem.implicitWidth + Theme.pillPaddingH * 2
+                            Brightness { id: brItem; anchors.centerIn: parent; barWindow: win; Component.onCompleted: root.brightnessItems.push(this) }
+                        }
+                        PillButton {
+                            implicitWidth: batItem.implicitWidth + Theme.pillPaddingH * 2
+                            Battery { id: batItem; anchors.centerIn: parent; barWindow: win }
+                        }
+                        PillButton {
+                            implicitWidth: cafItem.implicitWidth + Theme.pillPaddingH * 2
+                            Caffeine { id: cafItem; anchors.centerIn: parent }
+                        }
+                        PillButton {
+                            implicitWidth: dndItem.implicitWidth + Theme.pillPaddingH * 2
+                            DoNotDisturb { id: dndItem; anchors.centerIn: parent }
+                        }
+                        PillButton {
+                            visible: kdeItem.anyConnected
+                            implicitWidth: kdeItem.implicitWidth + Theme.pillPaddingH * 2
+                            KdeConnect { id: kdeItem; anchors.centerIn: parent; barWindow: win }
+                        }
+                        PillButton {
+                            implicitWidth: powerItem.implicitWidth + Theme.pillPaddingH * 2
+                            PowerMenu { id: powerItem; anchors.centerIn: parent; barWindow: win }
+                        }
+                    }
+                }
+
+                // Saat tam merkezde
+                Clock {
+                    anchors.centerIn: parent
+                    z: 1
                 }
             }
         }

@@ -17,7 +17,7 @@ Item {
         { icon: "", label: "Logout", command: ["hyprctl", "dispatch", "exit"] },
         { icon: "", label: "Suspend", command: ["systemctl", "suspend"] },
         { icon: "", label: "Reboot", command: ["systemctl", "reboot"] },
-        { icon: "", label: "Shutdown", command: ["systemctl", "poweroff"] }
+        { icon: "", label: "Shutdown", command: ["systemctl", "poweroff"], danger: true }
     ]
 
     Text {
@@ -69,9 +69,9 @@ Item {
                 Text {
                     Layout.leftMargin: 4
                     Layout.bottomMargin: 4
-                    text: "Power"
-                    font.pixelSize: 14
-                    font.bold: true
+                    text: "POWER"
+                    font.family: Theme.dot
+                    font.pixelSize: 20
                     color: Theme.fg
                 }
 
@@ -91,7 +91,7 @@ Item {
 
                         Layout.fillWidth: true
                         height: 38
-                        radius: 8
+                        radius: Theme.controlRadius
                         color: rowMouse.containsMouse ? Theme.surfaceVariant : "transparent"
 
                         RowLayout {
@@ -104,14 +104,15 @@ Item {
                                 text: modelData.icon
                                 font.pixelSize: 15
                                 font.family: Theme.iconFont
-                                color: Theme.fg
+                                color: rowMouse.containsMouse ? Theme.fg : Theme.fgMuted
                             }
 
                             Text {
                                 Layout.fillWidth: true
                                 text: modelData.label
+                                font.family: Theme.ui
                                 font.pixelSize: 12
-                                color: Theme.fg
+                                color: modelData.danger ? Theme.red : Theme.fg
                             }
                         }
 
