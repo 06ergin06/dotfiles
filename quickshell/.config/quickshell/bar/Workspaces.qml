@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 
 // ── Workspace göstergesi ────────────────────────────────────────────────────
@@ -10,33 +9,20 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // 1-10 arası sabit noktalar + kullanılan ek workspace ID'leri
-    readonly property var workspaceIds: {
-        const ids = []
-        for (let i = 1; i <= 10; i++)
-            ids.push(i)
-
+    // Sadece içinde pencere olan workspace'ler gösterilir
+    readonly property var visibleWorkspaces: {
         const workspaces = Hyprland.workspaces.values
-        for (let i = 0; i < workspaces.length; i++) {
-            const id = workspaces[i].id
-            if (id > 0 && ids.indexOf(id) === -1)
-                ids.push(id)
-        }
+        const result = []
 
-        ids.sort(function (a, b) { return a - b })
-        return ids
+        for (let i = 0; i < workspaces.length; i++) {
+            const workspace = workspaces[i]
+            if (workspace.toplevels.values.length > 0)
+                result.push(workspace)
+        }
+        return result
     }
 
-    function workspaceFor(id) {
-        const workspaces = Hyprland.workspaces.values
-        for (let i = 0; i < workspaces.length; i++) {
-            if (workspaces[i].id === id)
-                return workspaces[i]
-        }
-        return null
-    }
-
-    // Modelin doldurulmasını sağla; boş workspace'ler için sabit noktalar kullanılır
+    // Modelin doldurulmasını sağla
     Repeater {
         model: Hyprland.workspaces
 
@@ -51,34 +37,25 @@ Item {
     RowLayout {
         id: row
         anchors.fill: parent
-        spacing: 4
+        spacing: 5
 
         Repeater {
-            model: root.workspaceIds
+            model: root.visibleWorkspaces
 
             delegate: Rectangle {
                 id: dot
-                required property int modelData
+                required property var modelData
 
-                readonly property var workspace: root.workspaceFor(modelData)
-                readonly property bool active: workspace !== null && workspace.focused
-                readonly property bool occupied: workspace !== null
-                    && workspace.toplevels.values.length > 0
+                readonly property bool active: modelData.focused
 
-                width: 18
-                height: 18
-                radius: 9
-                scale: dotMouse.containsMouse ? 1.12 : 1
+                width: 14
+                height: 14
+                radius: 7
+                scale: dotMouse.containsMouse ? 1.15 : 1
 
                 color: active
                     ? Theme.accent
-                    : (occupied ? Theme.borderAccent : "transparent")
-                border.width: active ? 0 : 1
-                border.color: active
-                    ? Theme.accent
-                    : (dotMouse.containsMouse
-                        ? Theme.fgMuted
-                        : (occupied ? Theme.borderAccent : Theme.border))
+                    : (dotMouse.containsMouse ? Theme.fg : Theme.fgMuted)
 
                 Behavior on color {
                     ColorAnimation {
@@ -92,27 +69,14 @@ Item {
                     }
                 }
 
-                Text {
-                    anchors.centerIn: parent
-                    text: dot.modelData
-                    font.pixelSize: 9
-                    font.bold: dot.active
-                    color: dot.active
-                        ? Theme.accentFg
-                        : (dot.occupied ? Theme.fg : Theme.fgMuted)
-                }
-
                 MouseArea {
                     id: dotMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (dot.workspace)
-                            dot.workspace.activate()
-                        else
-                            Hyprland.dispatch("workspace " + dot.modelData)
-                    }
+                    // Hyprland Lua yapılandırması dispatcher'ı bu biçimde bekliyor
+                    onClicked: Hyprland.dispatch(
+                        "hl.dsp.focus({ workspace = " + dot.modelData.id + " })")
                 }
             }
         }

@@ -58,11 +58,14 @@ adımlarını, tasarım kararlarını ve commit sırasını kaydeder.
 
 ### 4. Workspace Göstergesi
 
-- [x] 1-10 arası sabit workspace noktaları göster (kullanılan ek ID'ler dahil).
-- [x] Aktif / dolu / boş durumlarını ayırt et.
-- [x] Noktalara tıklayınca `hyprctl dispatch workspace <id>` çalıştır.
-- [x] Hover geri bildirimi ve numara etiketi ekle.
-- [x] Commit: `feat(workspaces): make workspace dots fixed and clickable`
+- [x] Sadece içinde pencere olan workspace'leri göster.
+- [x] Numarasız, sade noktalar kullan.
+- [x] Aktif / dolu durumlarını ayırt et.
+- [x] Noktalara tıklayınca hedef workspace'e geç.
+- [x] Hover geri bildirimi ekle.
+- [x] Hyprland Lua dispatcher biçimini kullan:
+      `hl.dsp.focus({ workspace = <id> })`.
+- [x] Commit: `fix(workspaces): show occupied dots and fix switching`
 
 ## Notlar
 
