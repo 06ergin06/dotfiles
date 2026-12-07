@@ -46,15 +46,15 @@ adımlarını, tasarım kararlarını ve commit sırasını kaydeder.
 
 ### 3. Wi-Fi Appleti
 
-- [ ] Bardaki ikonu bağlantı/güç durumuna göre renklendir.
-- [ ] Popup'a başlık, açma-kapama anahtarı ve tarama düğmesi ekle.
-- [ ] Ağları bağlı → kayıtlı → diğerleri sırasıyla listele.
-- [ ] Sinyal gücü çubukları, kilit ikonu ve durum metni göster.
-- [ ] Bağlan / Disconnect aksiyonları.
-- [ ] Şifreli ve kayıtsız ağlar için parola paneli (`connectWithPsk`).
-- [ ] Taramayı elle başlat; menü kapanınca durdur.
-- [ ] Boş durum ve hata mesajları.
-- [ ] Commit: `feat(wifi): rebuild network applet with scan and password support`
+- [x] Bardaki ikonu bağlantı/güç durumuna göre renklendir.
+- [x] Popup'a başlık, açma-kapama anahtarı ve tarama düğmesi ekle.
+- [x] Ağları bağlı → kayıtlı → diğerleri sırasıyla listele.
+- [x] Sinyal gücü çubukları, kilit ikonu ve durum metni göster.
+- [x] Bağlan / Disconnect aksiyonları.
+- [x] Şifreli ve kayıtsız ağlar için parola paneli (`connectWithPsk`).
+- [x] Taramayı elle başlat; menü kapanınca durdur.
+- [x] Boş durum ve hata mesajları.
+- [x] Commit: `feat(wifi): rebuild network applet with scan and password support`
 
 ### 4. Workspace Göstergesi
 
