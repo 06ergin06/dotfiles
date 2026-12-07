@@ -237,8 +237,8 @@ Item {
     PopupWindow {
         id: volMenu
         visible: false
-        implicitWidth: 300
-        implicitHeight: 300
+        implicitWidth: 320
+        implicitHeight: 340
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -253,16 +253,45 @@ Item {
 
             Flickable {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.margins: 14
                 contentHeight: contentColumn.height
+                clip: true
 
                 ColumnLayout {
                     id: contentColumn
                     width: parent.width
-                    spacing: 8
+                    spacing: 10
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            text: "SOUND"
+                            font.family: Theme.dot
+                            font.pixelSize: 22
+                            color: Theme.fg
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: root.sinkMuted ? "MUTED" : "ON"
+                            font.family: Theme.mono
+                            font.pixelSize: 8
+                            font.letterSpacing: 1.2
+                            color: root.sinkMuted ? Theme.fgMuted : Theme.accent
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: Theme.border
+                    }
 
                     Text {
-                        Layout.fillWidth: true
                         text: "OUTPUT"
                         font.family: Theme.mono
                         font.pixelSize: 9
@@ -271,36 +300,52 @@ Item {
                     }
 
                     RowLayout {
-                        Layout.fillWidth: true; spacing: 8
+                        Layout.fillWidth: true
+                        spacing: 8
 
                         Text {
                             text: root.icon
-                            font.pixelSize: 18; font.family: Theme.iconFont
-                            color: sinkMuted ? Theme.fgMuted : Theme.fg
-                            Layout.preferredWidth: 22; horizontalAlignment: Text.AlignHCenter
+                            font.pixelSize: 18
+                            font.family: Theme.iconFont
+                            color: root.sinkMuted ? Theme.fgMuted : Theme.fg
+                            Layout.preferredWidth: 22
+                            horizontalAlignment: Text.AlignHCenter
                         }
 
                         SliderBar {
                             id: volSlider
                             Layout.fillWidth: true
-                            sliderValue: sinkVolume
-                            trackColor: sinkMuted ? Theme.fgMuted : Theme.accent
+                            sliderValue: root.sinkVolume
+                            trackColor: root.sinkMuted ? Theme.fgMuted : Theme.accent
                             onMoved: root.setSinkVolume(sliderValue)
                         }
 
+                        Text {
+                            text: Math.round(root.sinkVolume * 100) + "%"
+                            font.family: Theme.dot
+                            font.pixelSize: 11
+                            color: root.sinkMuted ? Theme.fgMuted : Theme.fg
+                            Layout.preferredWidth: 32
+                            horizontalAlignment: Text.AlignRight
+                        }
+
                         Rectangle {
-                            width: 44; height: 24; radius: Theme.controlRadius
-                            color: sinkMuted ? Theme.surfaceHigh : Theme.surface
+                            width: 54
+                            height: 24
+                            radius: Theme.controlRadius
+                            color: root.sinkMuted ? Theme.surfaceHigh : Theme.surface
                             border.color: Theme.border
                             border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "Mute"
-                                font.family: Theme.ui
-                                font.pixelSize: 10
-                                color: sinkMuted ? Theme.fgMuted : Theme.fg
+                                text: root.sinkMuted ? "UNMUTE" : "MUTE"
+                                font.family: Theme.mono
+                                font.pixelSize: 8
+                                font.letterSpacing: 0.5
+                                color: root.sinkMuted ? Theme.fgMuted : Theme.fg
                             }
+
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -310,19 +355,29 @@ Item {
                     }
 
                     Repeater {
-                        model: sinkList
+                        model: root.sinkList
+
                         delegate: Rectangle {
                             required property var modelData
-                            width: parent.width; height: 28; radius: Theme.controlRadius
-                            color: modelData.isDefault ? Theme.surfaceVariant : "transparent"
+                            width: parent.width
+                            height: 34
+                            radius: Theme.controlRadius
+                            color: rowHover.hovered || modelData.isDefault
+                                ? Theme.surfaceVariant
+                                : "transparent"
 
                             RowLayout {
-                                anchors.fill: parent; anchors.margins: 6; spacing: 6
-                                Rectangle {
-                                    width: 6; height: 6; radius: 3
-                                    color: modelData.isDefault ? Theme.accent : "transparent"
-                                    Layout.alignment: Qt.AlignVCenter
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
+
+                                Text {
+                                    text: ""
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: 12
+                                    color: modelData.isDefault ? Theme.fg : Theme.fgMuted
                                 }
+
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name
@@ -331,13 +386,32 @@ Item {
                                     color: Theme.fg
                                     elide: Text.ElideRight
                                 }
+
+                                Text {
+                                    visible: modelData.isDefault
+                                    text: ""
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: 11
+                                    color: Theme.fgMuted
+                                }
+
                                 Rectangle {
-                                    width: 40; height: 22; radius: Theme.controlRadius
                                     visible: !modelData.isDefault
+                                    width: 42
+                                    height: 22
+                                    radius: Theme.controlRadius
                                     color: sinkUseMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
                                     border.color: Theme.border
                                     border.width: 1
-                                    Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "USE"
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
+                                        color: Theme.fg
+                                    }
+
                                     MouseArea {
                                         id: sinkUseMouse
                                         anchors.fill: parent
@@ -350,13 +424,20 @@ Item {
                                     }
                                 }
                             }
+
+                            HoverHandler {
+                                id: rowHover
+                            }
                         }
                     }
 
-                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: Theme.border
+                    }
 
                     Text {
-                        Layout.fillWidth: true
                         text: "INPUT"
                         font.family: Theme.mono
                         font.pixelSize: 9
@@ -365,35 +446,50 @@ Item {
                     }
 
                     RowLayout {
-                        Layout.fillWidth: true; spacing: 8
+                        Layout.fillWidth: true
+                        spacing: 8
 
                         Text {
                             text: ""
-                            font.pixelSize: 16; font.family: Theme.iconFont
-                            color: sourceMuted ? Theme.fgMuted : Theme.fg
+                            font.pixelSize: 16
+                            font.family: Theme.iconFont
+                            color: root.sourceMuted ? Theme.fgMuted : Theme.fg
                         }
 
                         SliderBar {
                             id: micSlider
                             Layout.fillWidth: true
-                            sliderValue: sourceVolume
-                            trackColor: sourceMuted ? Theme.fgMuted : Theme.accent
+                            sliderValue: root.sourceVolume
+                            trackColor: root.sourceMuted ? Theme.fgMuted : Theme.accent
                             onMoved: root.setSourceVolume(sliderValue)
                         }
 
+                        Text {
+                            text: Math.round(root.sourceVolume * 100) + "%"
+                            font.family: Theme.dot
+                            font.pixelSize: 11
+                            color: root.sourceMuted ? Theme.fgMuted : Theme.fg
+                            Layout.preferredWidth: 32
+                            horizontalAlignment: Text.AlignRight
+                        }
+
                         Rectangle {
-                            width: 60; height: 24; radius: Theme.controlRadius
-                            color: sourceMuted ? Theme.surfaceHigh : Theme.surface
+                            width: 54
+                            height: 24
+                            radius: Theme.controlRadius
+                            color: root.sourceMuted ? Theme.surfaceHigh : Theme.surface
                             border.color: Theme.border
                             border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
-                                text: sourceMuted ? "Muted" : "Unmuted"
-                                font.family: Theme.ui
-                                font.pixelSize: 10
-                                color: sourceMuted ? Theme.fgMuted : Theme.fg
+                                text: root.sourceMuted ? "UNMUTE" : "MUTE"
+                                font.family: Theme.mono
+                                font.pixelSize: 8
+                                font.letterSpacing: 0.5
+                                color: root.sourceMuted ? Theme.fgMuted : Theme.fg
                             }
+
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -403,19 +499,29 @@ Item {
                     }
 
                     Repeater {
-                        model: sourceList
+                        model: root.sourceList
+
                         delegate: Rectangle {
                             required property var modelData
-                            width: parent.width; height: 28; radius: Theme.controlRadius
-                            color: modelData.isDefault ? Theme.surfaceVariant : "transparent"
+                            width: parent.width
+                            height: 34
+                            radius: Theme.controlRadius
+                            color: rowHover.hovered || modelData.isDefault
+                                ? Theme.surfaceVariant
+                                : "transparent"
 
                             RowLayout {
-                                anchors.fill: parent; anchors.margins: 6; spacing: 6
-                                Rectangle {
-                                    width: 6; height: 6; radius: 3
-                                    color: modelData.isDefault ? Theme.accent : "transparent"
-                                    Layout.alignment: Qt.AlignVCenter
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
+
+                                Text {
+                                    text: ""
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: 11
+                                    color: modelData.isDefault ? Theme.fg : Theme.fgMuted
                                 }
+
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name
@@ -424,13 +530,32 @@ Item {
                                     color: Theme.fg
                                     elide: Text.ElideRight
                                 }
+
+                                Text {
+                                    visible: modelData.isDefault
+                                    text: ""
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: 11
+                                    color: Theme.fgMuted
+                                }
+
                                 Rectangle {
-                                    width: 40; height: 22; radius: Theme.controlRadius
                                     visible: !modelData.isDefault
+                                    width: 42
+                                    height: 22
+                                    radius: Theme.controlRadius
                                     color: sourceUseMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
                                     border.color: Theme.border
                                     border.width: 1
-                                    Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "USE"
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
+                                        color: Theme.fg
+                                    }
+
                                     MouseArea {
                                         id: sourceUseMouse
                                         anchors.fill: parent
@@ -442,6 +567,10 @@ Item {
                                         }
                                     }
                                 }
+                            }
+
+                            HoverHandler {
+                                id: rowHover
                             }
                         }
                     }
