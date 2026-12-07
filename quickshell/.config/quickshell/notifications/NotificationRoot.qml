@@ -51,7 +51,7 @@ Scope {
         id: bubbleComponent
 
         NotificationBubble {
-            width: notifWindow.width - Theme.barPaddingH * 2
+            width: notifWindow.width
 
             onDismissed: {
                 if (typeof notification.dismiss === "function") {
@@ -67,7 +67,8 @@ Scope {
             top: true
             right: true
         }
-        implicitWidth: 380
+        margins.right: Theme.barPaddingH
+        implicitWidth: 360
         implicitHeight: notifColumn.children.length > 0
             ? Math.min(notifColumn.height + notifColumn.anchors.topMargin + 8, 600)
             : 0
@@ -86,7 +87,7 @@ Scope {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                topMargin: 4
+                topMargin: Theme.barPaddingH
             }
             spacing: 6
         }
