@@ -7,7 +7,7 @@ Item {
 
     property real sliderValue: 0
     property bool dragging: false
-    property color trackColor: "#888"
+    property color trackColor: Theme.accent
 
     signal moved
 
@@ -17,7 +17,7 @@ Item {
         anchors.right: parent.right
         height: 4
         radius: 2
-        color: "#555"
+        color: Theme.surfaceVariant
     }
 
     Rectangle {
@@ -36,7 +36,9 @@ Item {
         width: 14
         height: 14
         radius: 7
-        color: "#FFFFFF"
+        color: Theme.fg
+        border.color: Theme.background
+        border.width: 1
         Behavior on x {
             enabled: !sliderRoot.dragging
             NumberAnimation {

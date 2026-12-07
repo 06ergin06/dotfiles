@@ -13,7 +13,7 @@ Item {
         text: active ? "" : ""
         font.pixelSize: 16
         font.family: "MesloLGMDZ Nerd Font"
-        color: active ? "#F38BA8" : Theme.fg
+        color: active ? Theme.accent : Theme.fg
     }
 
     MouseArea {

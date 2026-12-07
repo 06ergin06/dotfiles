@@ -103,7 +103,7 @@ Rectangle {
             text: bubble.cleanHtml(bubble.notification.body || "")
             font.pixelSize: 12
             font.weight: Font.Normal
-            color: "#DDDDDD"
+            color: Theme.fg
             wrapMode: Text.Wrap
             maximumLineCount: 5
             elide: Text.ElideRight

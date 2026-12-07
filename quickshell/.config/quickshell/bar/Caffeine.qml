@@ -35,7 +35,7 @@ Item {
         text: ""
         font.pixelSize: 14
         font.family: "MesloLGMDZ Nerd Font"
-        color: active ? "#F9E2AF" : Theme.fg // Yellow when caffeine is active
+        color: active ? Theme.accent : Theme.fg
     }
 
     MouseArea {

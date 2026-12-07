@@ -30,11 +30,11 @@ adımlarını, tasarım kararlarını ve commit sırasını kaydeder.
 
 ### 1. Tema
 
-- [ ] `Theme.qml` paletini monokrom gri-siyah olarak güncelle.
-- [ ] `Theme.iconFont` ekle ve appletlerde kullan.
-- [ ] Dosyalarda kalan renkli sabitleri (pembe, sarı, yeşil) tema renklerine çevir.
-- [ ] Beyaz vurgu üzerindeki toggle topuzu ve slider tutamacı kontrastını düzelt.
-- [ ] Commit: `feat(theme): switch applets to monochrome Nothing-inspired palette`
+- [x] `Theme.qml` paletini monokrom gri-siyah olarak güncelle.
+- [x] `Theme.iconFont` ekle ve appletlerde kullan.
+- [x] Dosyalarda kalan renkli sabitleri (pembe, sarı, yeşil) tema renklerine çevir.
+- [x] Beyaz vurgu üzerindeki toggle topuzu ve slider tutamacı kontrastını düzelt.
+- [x] Commit: `feat(theme): switch applets to monochrome Nothing-inspired palette`
 
 ### 2. Power Menüsü
 

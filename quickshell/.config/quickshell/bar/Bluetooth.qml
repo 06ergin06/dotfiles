@@ -64,9 +64,6 @@ Item {
         return devices
     }
 
-    // Simge gliflerinin doğru fonttan geldiğinden emin ol
-    readonly property string iconFont: "MesloLGS Nerd Font"
-
     readonly property string icon: root.adapter && root.adapter.enabled ? "" : ""
     readonly property color iconColor: {
         if (!root.adapter || !root.adapter.enabled) return Theme.fgMuted
@@ -124,7 +121,7 @@ Item {
         Text {
             text: root.icon
             font.pixelSize: 14
-            font.family: root.iconFont
+            font.family: Theme.iconFont
             color: root.iconColor
         }
 
@@ -242,7 +239,7 @@ Item {
                             width: 16
                             height: 16
                             radius: 8
-                            color: "#FFFFFF"
+                            color: root.adapter && root.adapter.enabled ? Theme.accentFg : Theme.fg
                             x: root.adapter && root.adapter.enabled ? toggle.width - width - 3 : 3
                             y: 2
                             Behavior on x {
@@ -348,7 +345,7 @@ Item {
                                 Text {
                                     text: root.deviceIcon(modelData)
                                     font.pixelSize: 16
-                                    font.family: root.iconFont
+                                    font.family: Theme.iconFont
                                     color: modelData.connected ? Theme.accent : Theme.fgMuted
                                 }
 
@@ -407,7 +404,7 @@ Item {
                                     color: modelData.connected
                                         ? (actionMouse.containsMouse ? Theme.surfaceVariant : Theme.surface)
                                         : (actionMouse.containsMouse
-                                            ? Qt.lighter(Theme.accent, 1.15)
+                                            ? Qt.darker(Theme.accent, 1.12)
                                             : Theme.accent)
                                     border.color: modelData.connected ? Theme.border : "transparent"
                                     border.width: 1

@@ -2,26 +2,29 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Arkaplan katmanları (Opak)
-    readonly property color background:    "#0A0A0A"
-    readonly property color surface:       "#1A1A1A"
-    readonly property color surfaceVariant: "#2A2A2A"
+    // Arkaplan katmanları (monokrom / Nothing esintili)
+    readonly property color background:    "#000000"
+    readonly property color surface:       "#121212"
+    readonly property color surfaceVariant: "#1F1F1F"
 
     // Ön plan (metin)
-    readonly property color fg:            "#EAEAEA"
-    readonly property color fgMuted:       "#AAAAAA"
+    readonly property color fg:            "#EDEDED"
+    readonly property color fgMuted:       "#8A8A8A"
 
-    // Vurgu
-    readonly property color accent:        "#DC143C"
-    readonly property color accentFg:      "#FFFFFF"
+    // Vurgu (beyaz; vurgu üzerindeki metin siyah)
+    readonly property color accent:        "#F2F2F2"
+    readonly property color accentFg:      "#000000"
 
-    // Durum renkleri
-    readonly property color error:         "#FF1744"
-    readonly property color warning:       "#FF6D00"
+    // Durum renkleri (renk yerine parlaklık ile ayrışır)
+    readonly property color error:         "#FFFFFF"
+    readonly property color warning:       "#B0B0B0"
 
     // Kenarlıklar
-    readonly property color border:        "#333333"
-    readonly property color borderAccent:  "#DC143C"
+    readonly property color border:        "#2A2A2A"
+    readonly property color borderAccent:  "#3A3A3A"
+
+    // Simge fontu
+    readonly property string iconFont:     "MesloLGS Nerd Font"
 
     // Bar boyutları
     readonly property int barHeight:       36

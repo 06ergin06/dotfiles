@@ -96,7 +96,7 @@ Item {
         Text {
             text: root.nlActive ? "󰖔" : "󰖨"
             font.pixelSize: 16
-            color: root.nlActive ? "#f9e2af" : Theme.fg
+            color: root.nlActive ? Theme.accent : Theme.fg
         }
         Text {
             text: Math.round(brightness * 100) + "%"
@@ -251,7 +251,7 @@ Item {
                             height: 20
                             width: 36
                             radius: 10
-                            color: root.nlActive ? Theme.accent : "#555555"
+                            color: root.nlActive ? Theme.accent : Theme.surfaceVariant
                             Behavior on color {
                                 ColorAnimation {
                                     duration: 150
@@ -262,7 +262,7 @@ Item {
                                 width: 16
                                 height: 16
                                 radius: 8
-                                color: "#FFFFFF"
+                                color: root.nlActive ? Theme.accentFg : Theme.fg
                                 x: root.nlActive ? parent.width - width - 2 : 2
                                 y: 2
                                 Behavior on x {
@@ -293,7 +293,7 @@ Item {
                         SliderBar {
                             Layout.fillWidth: true
                             sliderValue: (root.nlTemp - 3000) / (6500 - 3000)
-                            trackColor: "#f9e2af"
+                            trackColor: Theme.accent
                             onMoved: {
                                 var temp = Math.round(3000 + sliderValue * (6500 - 3000));
                                 root.queueNlTemp(temp);

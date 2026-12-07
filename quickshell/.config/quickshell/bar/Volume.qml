@@ -269,13 +269,13 @@ Item {
                             id: volSlider
                             Layout.fillWidth: true
                             sliderValue: sinkVolume
-                            trackColor: sinkMuted ? Theme.error : Theme.accent
+                            trackColor: sinkMuted ? Theme.fgMuted : Theme.accent
                             onMoved: root.setSinkVolume(sliderValue)
                         }
 
                         Rectangle {
                             width: 40; height: 24; radius: 4
-                            color: sinkMuted ? "#333333" : Theme.surface
+                            color: sinkMuted ? Theme.surfaceVariant : Theme.surface
                             border.color: sinkMuted ? Theme.error : "transparent"
                             border.width: sinkMuted ? 1 : 0
 
@@ -348,19 +348,19 @@ Item {
                             id: micSlider
                             Layout.fillWidth: true
                             sliderValue: sourceVolume
-                            trackColor: sourceMuted ? Theme.error : Theme.accent
+                            trackColor: sourceMuted ? Theme.fgMuted : Theme.accent
                             onMoved: root.setSourceVolume(sliderValue)
                         }
 
                         Rectangle {
                             width: 50; height: 24; radius: 4
-                            color: sourceMuted ? "#33F38BA8" : Theme.surface
+                            color: sourceMuted ? Theme.surfaceVariant : Theme.surface
 
                             Text {
                                 anchors.centerIn: parent
                                 text: sourceMuted ? "Muted" : "Unmuted"
                                 font.pixelSize: 10
-                                color: sourceMuted ? "#F38BA8" : Theme.fg
+                                color: sourceMuted ? Theme.error : Theme.fg
                             }
                             MouseArea {
                                 anchors.fill: parent

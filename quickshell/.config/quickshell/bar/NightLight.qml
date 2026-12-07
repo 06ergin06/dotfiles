@@ -20,7 +20,7 @@ Item {
         anchors.centerIn: parent
         text: active ? "" : ""
         font.pixelSize: 18
-        color: active ? "#f9e2af" : Theme.fg
+        color: active ? Theme.accent : Theme.fg
 
         MouseArea {
             anchors.fill: parent
@@ -72,7 +72,7 @@ Item {
                     SliderBar {
                         Layout.fillWidth: true
                         sliderValue: (currentTemp - 3000) / (6500 - 3000)
-                        trackColor: "#f9e2af"
+                        trackColor: Theme.accent
                         onMoved: {
                             var temp = Math.round(3000 + sliderValue * (6500 - 3000))
                             root.setTemp(temp)
@@ -86,15 +86,15 @@ Item {
                     Layout.fillWidth: true
                     height: 30
                     radius: 6
-                    color: root.active ? "#33a6e3a1" : "#33cdd6f4"
-                    border.color: root.active ? "#a6e3a1" : Theme.fgMuted
+                    color: root.active ? Theme.accent : Theme.surface
+                    border.color: root.active ? Theme.accent : Theme.border
                     border.width: 1
 
                     Text {
                         anchors.centerIn: parent
                         text: root.active ? "\uD83C\uDF19  Turn Off" : "\u2600\uFE0F  Turn On"
                         font.pixelSize: 12
-                        color: root.active ? "#a6e3a1" : Theme.fgMuted
+                        color: root.active ? Theme.accentFg : Theme.fgMuted
                     }
 
                     MouseArea {
