@@ -111,8 +111,16 @@ Item {
     Process { id: sinkSetMute; command: ["true"] }
     Process { id: srcSetVol; command: ["true"] }
     Process { id: srcSetMute; command: ["true"] }
-    Process { id: setDefaultSink; command: ["true"] }
-    Process { id: setDefaultSource; command: ["true"] }
+    Process {
+        id: setDefaultSink
+        command: ["true"]
+        onExited: { statusPoll.running = true; sinkPoll.running = true }
+    }
+    Process {
+        id: setDefaultSource
+        command: ["true"]
+        onExited: { statusPoll.running = true; srcPoll.running = true }
+    }
 
     Process {
         id: statusPoll
@@ -148,9 +156,15 @@ Item {
 
     function parseDevices(text) {
         var lines = text.split('\n')
-        var sinks = [], sources = [], section = ""
+        var sinks = [], sources = [], section = "", media = ""
+        root.sinkDefaultName = ""
+        root.sourceDefaultName = ""
         for (var i = 0; i < lines.length; i++) {
             var line = lines[i]
+            var trimmed = line.trim()
+            if (trimmed === "Audio") { media = "audio"; section = ""; continue }
+            if (trimmed === "Video" || trimmed === "Settings") { media = ""; section = ""; continue }
+            if (media !== "audio") continue
             if (line.indexOf('├─ Sinks:') >= 0) { section = "sinks"; continue }
             if (line.indexOf('├─ Sources:') >= 0) { section = "sources"; continue }
             if (line.indexOf('├─ Filters:') >= 0) { section = "filters"; continue }
@@ -248,12 +262,12 @@ Item {
                     spacing: 8
 
                     Text {
-                        text: "Output" + (sinkDefaultName ? ": " + sinkDefaultName : "")
+                        Layout.fillWidth: true
+                        text: "OUTPUT"
                         font.family: Theme.mono
                         font.pixelSize: 9
                         font.letterSpacing: 1
                         color: Theme.fgMuted
-                        elide: Text.ElideRight
                     }
 
                     RowLayout {
@@ -299,7 +313,7 @@ Item {
                         model: sinkList
                         delegate: Rectangle {
                             required property var modelData
-                            width: parent.width; height: 28; radius: 4
+                            width: parent.width; height: 28; radius: Theme.controlRadius
                             color: modelData.isDefault ? Theme.surfaceVariant : "transparent"
 
                             RowLayout {
@@ -318,11 +332,16 @@ Item {
                                     elide: Text.ElideRight
                                 }
                                 Rectangle {
-                                    width: 32; height: 16; radius: 3
-                                    visible: !modelData.isDefault; color: Theme.surface
+                                    width: 40; height: 22; radius: Theme.controlRadius
+                                    visible: !modelData.isDefault
+                                    color: sinkUseMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
+                                    border.color: Theme.border
+                                    border.width: 1
                                     Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
                                     MouseArea {
+                                        id: sinkUseMouse
                                         anchors.fill: parent
+                                        hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             setDefaultSink.command = ["wpctl", "set-default", String(modelData.id)]
@@ -337,12 +356,12 @@ Item {
                     Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
                     Text {
-                        text: "Input" + (sourceDefaultName ? ": " + sourceDefaultName : "")
+                        Layout.fillWidth: true
+                        text: "INPUT"
                         font.family: Theme.mono
                         font.pixelSize: 9
                         font.letterSpacing: 1
                         color: Theme.fgMuted
-                        elide: Text.ElideRight
                     }
 
                     RowLayout {
@@ -387,7 +406,7 @@ Item {
                         model: sourceList
                         delegate: Rectangle {
                             required property var modelData
-                            width: parent.width; height: 28; radius: 4
+                            width: parent.width; height: 28; radius: Theme.controlRadius
                             color: modelData.isDefault ? Theme.surfaceVariant : "transparent"
 
                             RowLayout {
@@ -406,11 +425,16 @@ Item {
                                     elide: Text.ElideRight
                                 }
                                 Rectangle {
-                                    width: 32; height: 16; radius: 3
-                                    visible: !modelData.isDefault; color: Theme.surface
+                                    width: 40; height: 22; radius: Theme.controlRadius
+                                    visible: !modelData.isDefault
+                                    color: sourceUseMouse.containsMouse ? Theme.surfaceHigh : Theme.surface
+                                    border.color: Theme.border
+                                    border.width: 1
                                     Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
                                     MouseArea {
+                                        id: sourceUseMouse
                                         anchors.fill: parent
+                                        hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             setDefaultSource.command = ["wpctl", "set-default", String(modelData.id)]
