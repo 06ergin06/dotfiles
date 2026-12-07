@@ -125,65 +125,24 @@ Item {
 
     Component.onCompleted: readChargeLimit.running = true
 
-    // ── Bardaki görünüm: pil kabuğu, mod simgesi ve yüzde içinde ───────────
+    // ── Bardaki görünüm ─────────────────────────────────────────────────────
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 0
+        spacing: 3
 
-        Item {
-            id: barBattery
-            implicitWidth: barBody.width + 3
-            implicitHeight: 22
+        Text {
+            text: root.icon
+            font.pixelSize: 13
+            font.family: Theme.iconFont
+            color: root.levelColor
+        }
 
-            Rectangle {
-                id: barBody
-                width: 56
-                height: 22
-                radius: 5
-                color: "transparent"
-                border.color: Theme.fgFaint
-                border.width: 1
-
-                Rectangle {
-                    x: 2
-                    y: barBody.height - 3
-                    height: 2
-                    width: Math.max(0, (barBody.width - 4) * Math.min(1, root.percent / 100))
-                    radius: 1
-                    color: root.levelColor
-                }
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    width: barBody.width - 8
-                    spacing: 2
-
-                    Text {
-                        text: root.profileIcon
-                        font.family: Theme.iconFont
-                        font.pixelSize: 8
-                        color: Theme.fgMuted
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.percent + "%"
-                        font.family: Theme.dot
-                        font.pixelSize: 10
-                        color: root.levelColor
-                    }
-                }
-            }
-
-            Rectangle {
-                x: barBody.width
-                y: (barBody.height - 8) / 2
-                width: 3
-                height: 8
-                radius: 1
-                color: Theme.fgFaint
-            }
+        Text {
+            text: root.percent + "%"
+            font.family: Theme.dot
+            font.pixelSize: 12
+            color: root.levelColor
         }
     }
 
