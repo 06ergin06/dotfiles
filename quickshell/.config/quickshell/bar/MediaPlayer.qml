@@ -35,11 +35,15 @@ PanelWindow {
     WlrLayershell.exclusiveZone: 0
 
     property bool active: false
+    property var lastPlayer: null
 
     function toggle() {
         if (active) {
             active = false;
         } else {
+            // Refresh before showing so the overlay never opens with stale
+            // metadata/artwork from the last time it was visible.
+            win.syncPlayer();
             win.screen = activeScreen;
             win.visible = true;
             active = true;
@@ -74,13 +78,67 @@ PanelWindow {
         }
     }
 
+    function playerHasTrack(p) {
+        return p && (p.trackTitle !== "" || p.trackArtUrl !== "");
+    }
+
+    // MPRIS art URLs are normally full URLs, but some players hand out a bare
+    // absolute path. QML's Image only resolves those reliably as file URLs.
+    function normalizeArtUrl(url) {
+        url = (url || "").trim();
+        if (url === "")
+            return "";
+        if (url.indexOf("://") === -1 && url.charAt(0) === "/")
+            return "file://" + url;
+        return url;
+    }
+
+    // Pick a player the way playerctl does: follow the active/playing player,
+    // otherwise stay on the last one shown. Falling back to the first MPRIS
+    // client is what made the overlay jump to a browser tab (no artwork).
+    function pickPlayer(list) {
+        if (!list || list.length === 0)
+            return null;
+
+        // Keep the current player while it is actually playing.
+        if (win.player && list.indexOf(win.player) !== -1 && win.player.isPlaying)
+            return win.player;
+
+        // First playing player that actually has a track.
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].isPlaying && playerHasTrack(list[i]))
+                return list[i];
+        }
+
+        // Any other playing player.
+        for (var j = 0; j < list.length; j++) {
+            if (list[j].isPlaying)
+                return list[j];
+        }
+
+        // Nothing is playing: stay on the previously shown player so a pause
+        // doesn't swap the overlay over to an unrelated browser tab.
+        if (win.lastPlayer && list.indexOf(win.lastPlayer) !== -1 && playerHasTrack(win.lastPlayer))
+            return win.lastPlayer;
+
+        // Otherwise prefer a stopped/paused player that has a track, and among
+        // those prefer one that actually exposes artwork.
+        var withArt = null;
+        var withTrack = null;
+        for (var k = 0; k < list.length; k++) {
+            if (!playerHasTrack(list[k]))
+                continue;
+            if (!withArt && list[k].trackArtUrl !== "")
+                withArt = list[k];
+            if (!withTrack)
+                withTrack = list[k];
+        }
+        return withArt || withTrack || list[0];
+    }
+
     function syncPlayer() {
         var list = Mpris.players.values;
-        var chosen = null;
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].isPlaying) { chosen = list[i]; break; }
-        }
-        if (!chosen && list.length > 0) chosen = list[0];
+        var chosen = pickPlayer(list);
         win.player = chosen;
 
         if (!chosen) {
@@ -100,14 +158,23 @@ PanelWindow {
 
         var newTitle = chosen.trackTitle !== "" ? chosen.trackTitle : "Unknown Title";
         var newArtist = chosen.trackArtist || "";
-        var newArt = chosen.trackArtUrl || "";
+        var newArt = normalizeArtUrl(chosen.trackArtUrl);
 
-        // If the song is the same, we lock the cover art to prevent downgrading.
-        if (newTitle === trackTitle && newArtist === trackArtist) {
-            if (trackArt === "" && newArt !== "") trackArt = newArt;
-        } else {
-            trackArt = newArt;
+        // Accept any real artwork URL, even if the title/artist did not change
+        // (players can update artwork separately from the text metadata).
+        // Only clear the cover when the track actually changed and has no art,
+        // so a temporary empty value doesn't flash the placeholder.
+        if (newArt !== "") {
+            if (newArt !== trackArt)
+                trackArt = newArt;
+        } else if (newTitle !== trackTitle || newArtist !== trackArtist) {
+            trackArt = "";
         }
+
+        // Remember only the player we were actually playing. A paused player
+        // that never played should not pin the overlay to a browser tab.
+        if (chosen.isPlaying)
+            win.lastPlayer = chosen;
 
         trackTitle = newTitle;
         trackArtist = newArtist;
@@ -184,6 +251,8 @@ PanelWindow {
                     smooth: true
                     mipmap: true
                     cache: true
+                    sourceSize.width: 340
+                    sourceSize.height: 340
                     opacity: win.activeArt === 1 ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 300 } }
                     onStatusChanged: {
@@ -204,6 +273,8 @@ PanelWindow {
                     smooth: true
                     mipmap: true
                     cache: true
+                    sourceSize.width: 340
+                    sourceSize.height: 340
                     opacity: win.activeArt === 2 ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 300 } }
                     onStatusChanged: {
