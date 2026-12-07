@@ -124,8 +124,8 @@ Item {
     PopupWindow {
         id: popup
         visible: false
-        implicitWidth: 280
-        implicitHeight: 300
+        implicitWidth: 300
+        implicitHeight: 330
         grabFocus: true
 
         anchor.window: root.barWindow
@@ -140,16 +140,44 @@ Item {
 
             Flickable {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.margins: 14
                 contentHeight: popupColumn.implicitHeight
 
                 ColumnLayout {
                     id: popupColumn
                     width: parent.width
-                    spacing: 8
+                    spacing: 10
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            text: "BRIGHTNESS"
+                            font.family: Theme.dot
+                            font.pixelSize: 22
+                            color: Theme.fg
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: Math.round(root.brightness * 100) + "%"
+                            font.family: Theme.dot
+                            font.pixelSize: 14
+                            color: Theme.fg
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: Theme.border
+                    }
 
                     Text {
-                        text: "BRIGHTNESS"
+                        text: "DISPLAY"
                         font.family: Theme.mono
                         font.pixelSize: 9
                         font.letterSpacing: 1
@@ -177,14 +205,6 @@ Item {
                             }
                         }
 
-                        Text {
-                            text: Math.round(root.brightness * 100) + "%"
-                            font.family: Theme.dot
-                            font.pixelSize: 11
-                            color: Theme.fg
-                            horizontalAlignment: Text.AlignRight
-                            Layout.preferredWidth: 30
-                        }
                     }
 
                     Rectangle {
