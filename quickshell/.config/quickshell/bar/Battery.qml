@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
+import Quickshell.Io
 import Quickshell._Window
 
 // ── Pil göstergesi ve detay menüsü ──────────────────────────────────────────
@@ -35,6 +36,8 @@ Item {
     readonly property int healthPercent: root.healthSupported
         ? Math.round(root.batteryDevice.healthPercentage)
         : -1
+
+    property int chargeLimit: 0
 
     readonly property real remainingSeconds: bat ? (charging ? bat.timeToFull : bat.timeToEmpty) : 0
 
@@ -96,6 +99,32 @@ Item {
         }
     }
 
+    Process {
+        id: readChargeLimit
+        command: ["asusctl", "battery", "info"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const match = this.text.match(/charge limit:\s*(\d+)/i)
+                if (match)
+                    root.chargeLimit = parseInt(match[1])
+            }
+        }
+    }
+
+    Process {
+        id: setChargeLimit
+        command: ["asusctl", "battery", "limit", "80"]
+        onExited: readChargeLimit.running = true
+    }
+
+    function applyChargeLimit(value) {
+        root.chargeLimit = value
+        setChargeLimit.command = ["asusctl", "battery", "limit", String(value)]
+        setChargeLimit.running = true
+    }
+
+    Component.onCompleted: readChargeLimit.running = true
+
     // ── Bardaki görünüm ─────────────────────────────────────────────────────
     RowLayout {
         id: row
@@ -145,6 +174,11 @@ Item {
         anchor.gravity: Edges.Bottom
 
         color: "transparent"
+
+        onVisibleChanged: {
+            if (visible)
+                readChargeLimit.running = true
+        }
 
         PopupContent {
             popupWindow: batteryMenu
@@ -311,6 +345,68 @@ Item {
                         font.family: Theme.dot
                         font.pixelSize: 11
                         color: Theme.fg
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                    visible: root.chargeLimit > 0
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: root.chargeLimit > 0
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "CHARGE LIMIT"
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1
+                        color: Theme.fgMuted
+                    }
+
+                    Text {
+                        text: root.chargeLimit + "%"
+                        font.family: Theme.dot
+                        font.pixelSize: 11
+                        color: Theme.fg
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    visible: root.chargeLimit > 0
+
+                    Repeater {
+                        model: [80, 90, 100]
+
+                        delegate: Rectangle {
+                            required property int modelData
+                            Layout.fillWidth: true
+                            height: 24
+                            radius: Theme.controlRadius
+                            color: root.chargeLimit === modelData ? Theme.accent : Theme.surface
+                            border.color: root.chargeLimit === modelData ? Theme.accent : Theme.border
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData + "%"
+                                font.family: Theme.mono
+                                font.pixelSize: 8
+                                color: root.chargeLimit === modelData ? Theme.accentFg : Theme.fgMuted
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.applyChargeLimit(modelData)
+                            }
+                        }
                     }
                 }
 
