@@ -499,23 +499,19 @@ Item {
                                     height: 14
                                     Layout.alignment: Qt.AlignVCenter
 
-                                    Row {
-                                        anchors.left: parent.left
-                                        anchors.bottom: parent.bottom
-                                        spacing: 2
+                                    Repeater {
+                                        model: 4
 
-                                        Repeater {
-                                            model: 4
-
-                                            Rectangle {
-                                                required property int index
-                                                width: 2
-                                                height: 3 + index * 3
-                                                radius: 1
-                                                color: index < networkRow.level
-                                                    ? (networkRow.connectedRow ? Theme.accent : Theme.fg)
-                                                    : Theme.border
-                                            }
+                                        Rectangle {
+                                            required property int index
+                                            width: 2
+                                            height: 3 + index * 3
+                                            radius: 1
+                                            x: index * 4
+                                            y: parent.height - height
+                                            color: index < networkRow.level
+                                                ? (networkRow.connectedRow ? Theme.accent : Theme.fg)
+                                                : Theme.border
                                         }
                                     }
                                 }
