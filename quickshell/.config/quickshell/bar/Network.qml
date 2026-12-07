@@ -222,8 +222,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 8
+                anchors.margins: 14
+                spacing: 10
 
                 // Başlık + açma/kapama düğmesi
                 RowLayout {
@@ -231,10 +231,9 @@ Item {
                     spacing: 8
 
                     Text {
-                        text: "Wi-Fi"
-                        font.family: Theme.ui
-                        font.pixelSize: 15
-                        font.weight: Font.Medium
+                        text: "WI-FI"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
                         color: Theme.fg
                     }
 
@@ -289,6 +288,12 @@ Item {
                             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
                         }
                     }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
                 }
 
                 // Tarama çubuğu
@@ -412,9 +417,9 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Cancel"
-                                    font.family: Theme.ui
-                                    font.pixelSize: 10
+                                    text: "CANCEL"
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
                                     color: Theme.fg
                                 }
 
@@ -438,9 +443,9 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Connect"
-                                    font.family: Theme.ui
-                                    font.pixelSize: 10
+                                    text: "CONNECT"
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
                                     color: Theme.accentFg
                                 }
 
@@ -455,13 +460,6 @@ Item {
                             }
                         }
                     }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.surface
-                    visible: root.wifiOn
                 }
 
                 Item {
@@ -576,9 +574,9 @@ Item {
                                     Text {
                                         id: actionLabel
                                         anchors.centerIn: parent
-                                        text: root.actionText(networkRow.modelData)
-                                        font.family: Theme.ui
-                                        font.pixelSize: 10
+                                        text: root.actionText(networkRow.modelData).toUpperCase()
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
                                         color: networkRow.connectedRow ? Theme.fg : Theme.accentFg
                                     }
 
