@@ -212,6 +212,12 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 12
@@ -265,146 +271,154 @@ Item {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 36
+                    implicitHeight: infoColumn.implicitHeight + 20
                     radius: Theme.controlRadius
-                    color: profileMouse.containsMouse ? Theme.surfaceHigh : "transparent"
+                    color: Theme.surfaceVariant
 
-                    RowLayout {
+                    ColumnLayout {
+                        id: infoColumn
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
+                        anchors.margins: 10
                         spacing: 8
 
-                        Text {
-                            text: root.profileIcon
-                            font.family: Theme.iconFont
-                            font.pixelSize: 14
-                            color: Theme.fg
-                        }
-
-                        Text {
+                        Rectangle {
                             Layout.fillWidth: true
-                            text: "POWER MODE"
-                            font.family: Theme.mono
-                            font.pixelSize: 8
-                            font.letterSpacing: 1
-                            color: Theme.fgMuted
-                        }
+                            height: 28
+                            radius: 4
+                            color: profileMouse.containsMouse ? Theme.surfaceHigh : "transparent"
 
-                        Text {
-                            text: root.profileLabel
-                            font.family: Theme.ui
-                            font.pixelSize: 11
-                            color: Theme.fg
-                        }
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
+                                spacing: 8
 
-                        Text {
-                            text: "›"
-                            font.pixelSize: 14
-                            color: Theme.fgMuted
-                        }
-                    }
+                                Text {
+                                    text: root.profileIcon
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: 14
+                                    color: Theme.fg
+                                }
 
-                    MouseArea {
-                        id: profileMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.cycleProfile()
-                    }
-                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: "POWER MODE"
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
+                                    font.letterSpacing: 1
+                                    color: Theme.fgMuted
+                                }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                    visible: root.healthSupported
-                }
+                                Text {
+                                    text: root.profileLabel
+                                    font.family: Theme.ui
+                                    font.pixelSize: 11
+                                    color: Theme.fg
+                                }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    visible: root.healthSupported
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: "HEALTH"
-                        font.family: Theme.mono
-                        font.pixelSize: 8
-                        font.letterSpacing: 1
-                        color: Theme.fgMuted
-                    }
-
-                    Text {
-                        text: root.healthSupported ? root.healthPercent + "%" : "--"
-                        font.family: Theme.dot
-                        font.pixelSize: 11
-                        color: Theme.fg
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                    visible: root.chargeLimit > 0
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    visible: root.chargeLimit > 0
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: "CHARGE LIMIT"
-                        font.family: Theme.mono
-                        font.pixelSize: 8
-                        font.letterSpacing: 1
-                        color: Theme.fgMuted
-                    }
-
-                    Text {
-                        text: root.chargeLimit + "%"
-                        font.family: Theme.dot
-                        font.pixelSize: 11
-                        color: Theme.fg
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-                    visible: root.chargeLimit > 0
-
-                    Repeater {
-                        model: [80, 90, 100]
-
-                        delegate: Rectangle {
-                            required property int modelData
-                            Layout.fillWidth: true
-                            height: 24
-                            radius: Theme.controlRadius
-                            color: root.chargeLimit === modelData ? Theme.accent : Theme.surface
-                            border.color: root.chargeLimit === modelData ? Theme.accent : Theme.border
-                            border.width: 1
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData + "%"
-                                font.family: Theme.mono
-                                font.pixelSize: 8
-                                color: root.chargeLimit === modelData ? Theme.accentFg : Theme.fgMuted
+                                Text {
+                                    text: "›"
+                                    font.pixelSize: 14
+                                    color: Theme.fgMuted
+                                }
                             }
 
                             MouseArea {
+                                id: profileMouse
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.applyChargeLimit(modelData)
+                                onClicked: root.cycleProfile()
+                            }
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            implicitHeight: 18
+                            visible: root.healthSupported
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: "HEALTH"
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
+                                    font.letterSpacing: 1
+                                    color: Theme.fgMuted
+                                }
+
+                                Text {
+                                    text: root.healthPercent + "%"
+                                    font.family: Theme.dot
+                                    font.pixelSize: 11
+                                    color: Theme.fg
+                                }
+                            }
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            implicitHeight: 18
+                            visible: root.chargeLimit > 0
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: "CHARGE LIMIT"
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
+                                    font.letterSpacing: 1
+                                    color: Theme.fgMuted
+                                }
+
+                                Text {
+                                    text: root.chargeLimit + "%"
+                                    font.family: Theme.dot
+                                    font.pixelSize: 11
+                                    color: Theme.fg
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            visible: root.chargeLimit > 0
+
+                            Repeater {
+                                model: [80, 90, 100]
+
+                                delegate: Rectangle {
+                                    required property int modelData
+                                    Layout.fillWidth: true
+                                    height: 24
+                                    radius: Theme.controlRadius
+                                    color: root.chargeLimit === modelData ? Theme.accent : Theme.surface
+                                    border.color: root.chargeLimit === modelData ? Theme.accent : Theme.border
+                                    border.width: 1
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData + "%"
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
+                                        color: root.chargeLimit === modelData ? Theme.accentFg : Theme.fgMuted
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.applyChargeLimit(modelData)
+                                    }
+                                }
                             }
                         }
                     }
@@ -416,7 +430,7 @@ Item {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "RIGHT CLICK CYCLES POWER MODE"
+                    text: "CLICK POWER MODE TO CYCLE"
                     font.family: Theme.mono
                     font.pixelSize: 7
                     font.letterSpacing: 1
