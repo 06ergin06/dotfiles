@@ -194,8 +194,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 8
+                anchors.margins: 14
+                spacing: 10
 
                 // Başlık + açma/kapama düğmesi
                 RowLayout {
@@ -203,10 +203,9 @@ Item {
                     spacing: 8
 
                     Text {
-                        text: "Bluetooth"
-                        font.family: Theme.ui
-                        font.pixelSize: 15
-                        font.weight: Font.Medium
+                        text: "BLUETOOTH"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
                         color: Theme.fg
                     }
 
@@ -261,6 +260,12 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                }
+
                 // Tarama çubuğu
                 RowLayout {
                     Layout.fillWidth: true
@@ -308,13 +313,6 @@ Item {
                         font.letterSpacing: 1.2
                         color: Theme.fgMuted
                     }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.surface
-                    visible: root.adapter && root.adapter.enabled
                 }
 
                 Item {
@@ -422,9 +420,9 @@ Item {
                                     Text {
                                         id: actionLabel
                                         anchors.centerIn: parent
-                                        text: root.actionText(modelData)
-                                        font.family: Theme.ui
-                                        font.pixelSize: 10
+                                        text: root.actionText(modelData).toUpperCase()
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
                                         color: modelData.connected ? Theme.fg : Theme.accentFg
                                     }
 
