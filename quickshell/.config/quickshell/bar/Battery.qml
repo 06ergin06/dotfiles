@@ -19,6 +19,23 @@ Item {
     readonly property bool charging: bat ? (bat.state === UPowerDeviceState.Charging) : false
     readonly property bool present: bat ? (bat.isPresent || bat.percentage > 0) : false
 
+    readonly property var batteryDevice: {
+        const devices = UPower.devices.values
+        for (let i = 0; i < devices.length; i++) {
+            const device = devices[i]
+            if (device.type === UPowerDeviceType.Battery && device.isPresent)
+                return device
+        }
+        return null
+    }
+
+    readonly property bool healthSupported: root.batteryDevice
+        ? root.batteryDevice.healthSupported
+        : false
+    readonly property int healthPercent: root.healthSupported
+        ? Math.round(root.batteryDevice.healthPercentage)
+        : -1
+
     readonly property real remainingSeconds: bat ? (charging ? bat.timeToFull : bat.timeToEmpty) : 0
 
     readonly property string remainingText: {
@@ -66,6 +83,17 @@ Item {
             PowerProfiles.profile = PowerProfile.Performance
         else
             PowerProfiles.profile = PowerProfile.PowerSaver
+    }
+
+    // UPower.devices modelini doldur (health bilgisi için)
+    Repeater {
+        model: UPower.devices
+        Item {
+            required property var modelData
+            visible: false
+            width: 0
+            height: 0
+        }
     }
 
     // ── Bardaki görünüm ─────────────────────────────────────────────────────
@@ -187,37 +215,17 @@ Item {
                     }
                 }
 
-                Item {
-                    Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: 216
-                    implicitHeight: 56
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 6
+                    radius: 3
+                    color: Theme.surfaceVariant
 
                     Rectangle {
-                        id: bigBody
-                        width: 210
-                        height: 54
-                        radius: 8
-                        color: "transparent"
-                        border.color: Theme.fgFaint
-                        border.width: 1
-
-                        Rectangle {
-                            x: 4
-                            y: 4
-                            width: Math.max(0, (bigBody.width - 8) * Math.min(1, root.percent / 100))
-                            height: bigBody.height - 8
-                            radius: 4
-                            color: root.levelColor
-                        }
-                    }
-
-                    Rectangle {
-                        x: bigBody.width
-                        y: (bigBody.height - 20) / 2
-                        width: 6
-                        height: 20
-                        radius: 2
-                        color: Theme.fgFaint
+                        width: parent.width * Math.max(0, Math.min(1, root.percent / 100))
+                        height: parent.height
+                        radius: 3
+                        color: root.levelColor
                     }
                 }
 
@@ -282,12 +290,12 @@ Item {
                     Layout.fillWidth: true
                     height: 1
                     color: Theme.border
-                    visible: root.bat && root.bat.healthSupported
+                    visible: root.healthSupported
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: root.bat && root.bat.healthSupported
+                    visible: root.healthSupported
 
                     Text {
                         Layout.fillWidth: true
@@ -299,9 +307,7 @@ Item {
                     }
 
                     Text {
-                        text: root.bat && root.bat.healthSupported
-                            ? root.bat.healthPercentage + "%"
-                            : "--"
+                        text: root.healthSupported ? root.healthPercent + "%" : "--"
                         font.family: Theme.dot
                         font.pixelSize: 11
                         color: Theme.fg
