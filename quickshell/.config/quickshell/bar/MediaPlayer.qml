@@ -207,8 +207,8 @@ PanelWindow {
         id: card
         width: 260
         height: 320
-        radius: Theme.barRadius
-        color: Theme.background
+        radius: Theme.panelRadius
+        color: Theme.surface
         border.color: Theme.border
         border.width: 1
 
@@ -237,7 +237,7 @@ PanelWindow {
             Rectangle {
                 width: 170
                 height: 170
-                radius: 12
+                radius: Theme.cardRadius
                 color: Theme.surface
                 clip: true
                 Layout.alignment: Qt.AlignHCenter
@@ -290,8 +290,8 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: ""
-                    font.pixelSize: 56
-                    font.family: "MesloLGMDZ Nerd Font"
+                    font.pixelSize: 48
+                    font.family: Theme.iconFont
                     color: Theme.fgMuted
                     opacity: win.activeArt === 0 ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 300 } }
@@ -307,8 +307,9 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: win.trackTitle
+                    font.family: Theme.ui
                     font.pixelSize: 14
-                    font.weight: Font.Bold
+                    font.weight: Font.Medium
                     color: Theme.fg
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -317,6 +318,7 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: win.trackArtist !== "" ? win.trackArtist : "Unknown Artist"
+                    font.family: Theme.ui
                     font.pixelSize: 11
                     color: Theme.fgMuted
                     horizontalAlignment: Text.AlignHCenter
@@ -341,7 +343,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: ""
                         font.pixelSize: 14
-                        font.family: "MesloLGMDZ Nerd Font"
+                        font.family: Theme.iconFont
                         color: prevMa.containsMouse ? Theme.accent : Theme.fg
                     }
 
@@ -365,7 +367,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: win.playbackStatus === "Playing" ? "" : ""
                         font.pixelSize: 14
-                        font.family: "MesloLGMDZ Nerd Font"
+                        font.family: Theme.iconFont
                         color: playMa.containsMouse ? Theme.accent : Theme.fg
                     }
 
@@ -389,7 +391,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: ""
                         font.pixelSize: 14
-                        font.family: "MesloLGMDZ Nerd Font"
+                        font.family: Theme.iconFont
                         color: nextMa.containsMouse ? Theme.accent : Theme.fg
                     }
 

@@ -72,9 +72,9 @@ Scope {
             ? Math.min(notifColumn.height + notifColumn.anchors.topMargin + 8, 600)
             : 0
         color: "transparent"
+        exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        WlrLayershell.exclusiveZone: 0
 
         Behavior on implicitHeight {
             NumberAnimation { duration: 200 }
@@ -86,7 +86,7 @@ Scope {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                topMargin: Theme.barHeight + 4
+                topMargin: 4
             }
             spacing: 6
         }

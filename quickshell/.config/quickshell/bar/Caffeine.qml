@@ -34,8 +34,18 @@ Item {
         anchors.centerIn: parent
         text: ""
         font.pixelSize: 14
-        font.family: "MesloLGMDZ Nerd Font"
-        color: active ? Theme.accent : Theme.fg
+        font.family: Theme.iconFont
+        color: active ? Theme.fg : Theme.fgMuted
+    }
+
+    Rectangle {
+        visible: root.active
+        anchors.top: parent.top
+        anchors.right: parent.right
+        width: 4
+        height: 4
+        radius: 2
+        color: Theme.red
     }
 
     MouseArea {

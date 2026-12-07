@@ -96,12 +96,8 @@ Item {
         Text {
             text: root.nlActive ? "󰖔" : "󰖨"
             font.pixelSize: 16
+            font.family: Theme.iconFont
             color: root.nlActive ? Theme.accent : Theme.fg
-        }
-        Text {
-            text: Math.round(brightness * 100) + "%"
-            font.pixelSize: 12
-            color: Theme.fg
         }
     }
 
@@ -153,8 +149,10 @@ Item {
                     spacing: 8
 
                     Text {
-                        text: "Brightness"
-                        font.pixelSize: 11
+                        text: "BRIGHTNESS"
+                        font.family: Theme.mono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1
                         color: Theme.fgMuted
                     }
 
@@ -165,6 +163,7 @@ Item {
                         Text {
                             text: "󰖨"
                             font.pixelSize: 16
+                            font.family: Theme.iconFont
                             color: Theme.fg
                         }
 
@@ -180,7 +179,8 @@ Item {
 
                         Text {
                             text: Math.round(root.brightness * 100) + "%"
-                            font.pixelSize: 10
+                            font.family: Theme.dot
+                            font.pixelSize: 11
                             color: Theme.fg
                             horizontalAlignment: Text.AlignRight
                             Layout.preferredWidth: 30
@@ -190,12 +190,14 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 1
-                        color: Theme.surface
+                        color: Theme.border
                     }
 
                     Text {
-                        text: "Keyboard Backlight"
-                        font.pixelSize: 11
+                        text: "KEYBOARD BACKLIGHT"
+                        font.family: Theme.mono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1
                         color: Theme.fgMuted
                     }
 
@@ -206,6 +208,7 @@ Item {
                         Text {
                             text: "󰌌"
                             font.pixelSize: 16
+                            font.family: Theme.iconFont
                             color: Theme.fg
                         }
 
@@ -222,7 +225,8 @@ Item {
 
                         Text {
                             text: Math.round(root.kbdBacklight / root.kbdBacklightMax * 100) + "%"
-                            font.pixelSize: 10
+                            font.family: Theme.dot
+                            font.pixelSize: 11
                             color: Theme.fg
                             horizontalAlignment: Text.AlignRight
                             Layout.preferredWidth: 30
@@ -232,15 +236,17 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 1
-                        color: Theme.surface
+                        color: Theme.border
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
 
                         Text {
-                            text: "Night Light"
-                            font.pixelSize: 11
+                            text: "NIGHT LIGHT"
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1
                             color: Theme.fgMuted
                         }
                         Item {
@@ -310,7 +316,8 @@ Item {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.nlActive ? root.nlTemp + "K" : ""
-                        font.pixelSize: 10
+                        font.family: Theme.dot
+                        font.pixelSize: 11
                         color: Theme.fgMuted
                         visible: root.nlActive
                     }

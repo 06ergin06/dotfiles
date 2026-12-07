@@ -232,16 +232,19 @@ Item {
 
                     Text {
                         text: "Wi-Fi"
-                        font.pixelSize: 14
-                        font.bold: true
+                        font.family: Theme.ui
+                        font.pixelSize: 15
+                        font.weight: Font.Medium
                         color: Theme.fg
                     }
 
                     Text {
-                        text: !root.wifiAvailable
+                        text: (!root.wifiAvailable
                             ? "Blocked"
-                            : (root.wifiOn ? "On" : "Off")
-                        font.pixelSize: 10
+                            : (root.wifiOn ? "On" : "Off")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
                         color: Theme.fgMuted
                     }
 
@@ -268,7 +271,7 @@ Item {
                         Rectangle {
                             width: 16
                             height: 16
-                            radius: 8
+                            radius: Theme.controlRadius
                             color: root.wifiOn ? Theme.accentFg : Theme.fg
                             x: root.wifiOn ? toggle.width - width - 3 : 3
                             y: 2
@@ -297,7 +300,7 @@ Item {
                     Rectangle {
                         width: scanLabel.implicitWidth + 18
                         height: 24
-                        radius: 6
+                        radius: Theme.controlRadius
                         color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.wifiDevice && root.wifiDevice.scannerEnabled
                             ? Theme.accent
@@ -308,9 +311,11 @@ Item {
                             id: scanLabel
                             anchors.centerIn: parent
                             text: root.wifiDevice && root.wifiDevice.scannerEnabled
-                                ? "Stop Scan"
-                                : "Scan"
-                            font.pixelSize: 10
+                                ? "STOP SCAN"
+                                : "SCAN"
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
                             color: root.wifiDevice && root.wifiDevice.scannerEnabled
                                 ? Theme.accent
                                 : Theme.fg
@@ -333,8 +338,10 @@ Item {
                     }
 
                     Text {
-                        text: networkList.count + (networkList.count === 1 ? " network" : " networks")
-                        font.pixelSize: 10
+                        text: (networkList.count + (networkList.count === 1 ? " network" : " networks")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
                         color: Theme.fgMuted
                     }
                 }
@@ -343,7 +350,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: passwordLayout.implicitHeight + 20
-                    radius: 8
+                    radius: Theme.controlRadius
                     color: Theme.surface
                     border.color: Theme.border
                     border.width: 1
@@ -358,6 +365,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: "Connect to " + (root.pendingNetwork ? root.pendingNetwork.name : "")
+                            font.family: Theme.ui
                             font.pixelSize: 11
                             color: Theme.fg
                             elide: Text.ElideRight
@@ -374,7 +382,7 @@ Item {
                             selectByMouse: true
                             onAccepted: root.submitPassword()
                             background: Rectangle {
-                                radius: 6
+                                radius: Theme.controlRadius
                                 color: Theme.surfaceVariant
                                 border.color: root.passwordError !== "" ? Theme.error : Theme.border
                                 border.width: 1
@@ -397,7 +405,7 @@ Item {
                             Rectangle {
                                 width: 58
                                 height: 24
-                                radius: 6
+                                radius: Theme.controlRadius
                                 color: cancelMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                                 border.color: Theme.border
                                 border.width: 1
@@ -405,6 +413,7 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: "Cancel"
+                                    font.family: Theme.ui
                                     font.pixelSize: 10
                                     color: Theme.fg
                                 }
@@ -421,7 +430,7 @@ Item {
                             Rectangle {
                                 width: 68
                                 height: 24
-                                radius: 6
+                                radius: Theme.controlRadius
                                 color: connectMouse.containsMouse
                                     ? Qt.darker(Theme.accent, 1.12)
                                     : Theme.accent
@@ -430,6 +439,7 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: "Connect"
+                                    font.family: Theme.ui
                                     font.pixelSize: 10
                                     color: Theme.accentFg
                                 }
@@ -476,7 +486,7 @@ Item {
 
                             width: ListView.view ? ListView.view.width : 0
                             height: 52
-                            radius: 8
+                            radius: Theme.controlRadius
                             color: rowHover.hovered
                                 ? Theme.surfaceVariant
                                 : (connectedRow ? Theme.surface : "transparent")
@@ -519,6 +529,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: networkRow.modelData.name || "(hidden)"
+                                        font.family: Theme.ui
                                         font.pixelSize: 12
                                         font.bold: networkRow.connectedRow
                                         color: Theme.fg
@@ -537,8 +548,10 @@ Item {
                                         }
 
                                         Text {
-                                            text: root.networkStatus(networkRow.modelData)
-                                            font.pixelSize: 10
+                                            text: root.networkStatus(networkRow.modelData).toUpperCase()
+                                            font.family: Theme.mono
+                                            font.pixelSize: 8
+                                            font.letterSpacing: 1
                                             color: networkRow.connectedRow
                                                 ? Theme.accent
                                                 : Theme.fgMuted
@@ -550,7 +563,7 @@ Item {
                                     Layout.alignment: Qt.AlignVCenter
                                     width: actionLabel.implicitWidth + 16
                                     height: 24
-                                    radius: 6
+                                    radius: Theme.controlRadius
                                     opacity: networkRow.modelData.stateChanging ? 0.5 : 1
                                     color: networkRow.connectedRow
                                         ? (actionMouse.containsMouse ? Theme.surfaceVariant : Theme.surface)
@@ -564,8 +577,9 @@ Item {
                                         id: actionLabel
                                         anchors.centerIn: parent
                                         text: root.actionText(networkRow.modelData)
+                                        font.family: Theme.ui
                                         font.pixelSize: 10
-                                        color: networkRow.connectedRow ? Theme.error : Theme.accentFg
+                                        color: networkRow.connectedRow ? Theme.fg : Theme.accentFg
                                     }
 
                                     MouseArea {
@@ -602,6 +616,7 @@ Item {
                                 return "Searching for networks…"
                             return "No networks found.\nPress \"Scan\" to search."
                         }
+                        font.family: Theme.ui
                         font.pixelSize: 11
                         color: Theme.fgMuted
                         lineHeight: 1.2

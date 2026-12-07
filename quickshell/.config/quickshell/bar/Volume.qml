@@ -193,12 +193,9 @@ Item {
         spacing: 4
         Text {
             text: root.icon
-            font.pixelSize: 16; font.family: "MesloLGMDZ Nerd Font"; color: Theme.fg
-        }
-        Text {
-            text: sinkMuted ? "Mute" : Math.round(sinkVolume * 100) + "%"
-            font.pixelSize: 12
-            color: sinkMuted ? Theme.error : Theme.fg
+            font.pixelSize: 16
+            font.family: Theme.iconFont
+            color: sinkMuted ? Theme.fgMuted : Theme.fg
         }
     }
 
@@ -252,7 +249,11 @@ Item {
 
                     Text {
                         text: "Output" + (sinkDefaultName ? ": " + sinkDefaultName : "")
-                        font.pixelSize: 11; color: Theme.fgMuted; elide: Text.ElideRight
+                        font.family: Theme.mono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1
+                        color: Theme.fgMuted
+                        elide: Text.ElideRight
                     }
 
                     RowLayout {
@@ -260,8 +261,8 @@ Item {
 
                         Text {
                             text: root.icon
-                            font.pixelSize: 18; font.family: "MesloLGMDZ Nerd Font"
-                            color: sinkMuted ? Theme.error : Theme.fg
+                            font.pixelSize: 18; font.family: Theme.iconFont
+                            color: sinkMuted ? Theme.fgMuted : Theme.fg
                             Layout.preferredWidth: 22; horizontalAlignment: Text.AlignHCenter
                         }
 
@@ -274,15 +275,17 @@ Item {
                         }
 
                         Rectangle {
-                            width: 40; height: 24; radius: 4
-                            color: sinkMuted ? Theme.surfaceVariant : Theme.surface
-                            border.color: sinkMuted ? Theme.error : "transparent"
-                            border.width: sinkMuted ? 1 : 0
+                            width: 44; height: 24; radius: Theme.controlRadius
+                            color: sinkMuted ? Theme.surfaceHigh : Theme.surface
+                            border.color: Theme.border
+                            border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "Mute"; font.pixelSize: 10
-                                color: sinkMuted ? Theme.error : Theme.fg
+                                text: "Mute"
+                                font.family: Theme.ui
+                                font.pixelSize: 10
+                                color: sinkMuted ? Theme.fgMuted : Theme.fg
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -309,12 +312,15 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name
-                                    font.pixelSize: 11; color: Theme.fg; elide: Text.ElideRight
+                                    font.family: Theme.ui
+                                    font.pixelSize: 11
+                                    color: Theme.fg
+                                    elide: Text.ElideRight
                                 }
                                 Rectangle {
                                     width: 32; height: 16; radius: 3
                                     visible: !modelData.isDefault; color: Theme.surface
-                                    Text { anchors.centerIn: parent; text: "Use"; font.pixelSize: 9; color: Theme.fg }
+                                    Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
@@ -328,11 +334,15 @@ Item {
                         }
                     }
 
-                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.surface }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
                     Text {
                         text: "Input" + (sourceDefaultName ? ": " + sourceDefaultName : "")
-                        font.pixelSize: 11; color: Theme.fgMuted; elide: Text.ElideRight
+                        font.family: Theme.mono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1
+                        color: Theme.fgMuted
+                        elide: Text.ElideRight
                     }
 
                     RowLayout {
@@ -340,8 +350,8 @@ Item {
 
                         Text {
                             text: ""
-                            font.pixelSize: 16; font.family: "MesloLGMDZ Nerd Font"
-                            color: sourceMuted ? Theme.error : Theme.fg
+                            font.pixelSize: 16; font.family: Theme.iconFont
+                            color: sourceMuted ? Theme.fgMuted : Theme.fg
                         }
 
                         SliderBar {
@@ -353,14 +363,17 @@ Item {
                         }
 
                         Rectangle {
-                            width: 50; height: 24; radius: 4
-                            color: sourceMuted ? Theme.surfaceVariant : Theme.surface
+                            width: 60; height: 24; radius: Theme.controlRadius
+                            color: sourceMuted ? Theme.surfaceHigh : Theme.surface
+                            border.color: Theme.border
+                            border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
                                 text: sourceMuted ? "Muted" : "Unmuted"
+                                font.family: Theme.ui
                                 font.pixelSize: 10
-                                color: sourceMuted ? Theme.error : Theme.fg
+                                color: sourceMuted ? Theme.fgMuted : Theme.fg
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -387,12 +400,15 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name
-                                    font.pixelSize: 11; color: Theme.fg; elide: Text.ElideRight
+                                    font.family: Theme.ui
+                                    font.pixelSize: 11
+                                    color: Theme.fg
+                                    elide: Text.ElideRight
                                 }
                                 Rectangle {
                                     width: 32; height: 16; radius: 3
                                     visible: !modelData.isDefault; color: Theme.surface
-                                    Text { anchors.centerIn: parent; text: "Use"; font.pixelSize: 9; color: Theme.fg }
+                                    Text { anchors.centerIn: parent; text: "Use"; font.family: Theme.ui; font.pixelSize: 9; color: Theme.fg }
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor

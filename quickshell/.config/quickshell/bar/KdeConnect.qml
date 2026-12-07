@@ -361,6 +361,7 @@ Item {
         anchors.centerIn: parent
         text: root.deviceGlyph
         font.pixelSize: 15
+        font.family: Theme.iconFont
         color: root.anyConnected ? Theme.accent : Theme.fgMuted
     }
 
@@ -409,12 +410,14 @@ Item {
                     Text {
                         text: root.deviceGlyph
                         font.pixelSize: 16
+                        font.family: Theme.iconFont
                         color: root.anyConnected ? Theme.accent : Theme.fgMuted
                     }
                     Text {
                         text: "KDE Connect"
-                        font.pixelSize: 13
-                        font.bold: true
+                        font.family: Theme.ui
+                        font.pixelSize: 15
+                        font.weight: Font.Medium
                         color: Theme.fg
                         Layout.fillWidth: true
                     }
@@ -422,7 +425,8 @@ Item {
                         text: root.devices.length === 0
                             ? "No devices"
                             : root.connectedCount + "/" + root.devices.length + " connected"
-                        font.pixelSize: 10
+                        font.family: Theme.mono
+                        font.pixelSize: 8
                         color: root.anyConnected ? Theme.accent : Theme.fgMuted
                     }
                 }
@@ -430,15 +434,15 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    color: Theme.surface
+                    color: Theme.border
                 }
 
                 // Cihaz listesi
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 6
-                    color: Theme.surface
+                    radius: Theme.controlRadius
+                    color: "transparent"
                     clip: true
 
                     ListView {
@@ -459,7 +463,7 @@ Item {
 
                             width: ListView.view.width
                             height: modelData.isReachable ? 76 : 52
-                            radius: 8
+                            radius: Theme.controlRadius
                             color: rowMa.containsMouse ? Theme.surfaceVariant : "transparent"
 
                             MouseArea {
@@ -481,13 +485,15 @@ Item {
                                     Text {
                                         text: root.deviceGlyph
                                         font.pixelSize: 14
+                                        font.family: Theme.iconFont
                                         color: modelData.isReachable ? Theme.accent : Theme.fgMuted
                                     }
 
                                     Text {
                                         text: modelData.name
+                                        font.family: Theme.ui
                                         font.pixelSize: 12
-                                        font.bold: true
+                                        font.weight: Font.Medium
                                         color: Theme.fg
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
@@ -496,7 +502,8 @@ Item {
                                     Text {
                                         visible: modelData.hasBattery
                                         text: (modelData.charging ? "\uf0e7 " : "") + modelData.battery + "%"
-                                        font.pixelSize: 10
+                                        font.family: Theme.dot
+                                        font.pixelSize: 11
                                         color: modelData.charging
                                             ? Theme.accent
                                             : (modelData.battery < 20
@@ -510,7 +517,8 @@ Item {
                                     text: modelData.isReachable
                                         ? "Connected" + (modelData.address !== "" ? " • " + modelData.address : "")
                                         : (modelData.isPaired ? "Paired • offline" : modelData.status)
-                                    font.pixelSize: 10
+                                    font.family: Theme.mono
+                                    font.pixelSize: 8
                                     color: modelData.isReachable ? Theme.accent : Theme.fgMuted
                                     elide: Text.ElideRight
                                 }
@@ -564,8 +572,9 @@ Item {
                         Text {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.lastError !== "" ? "KDE Connect unavailable" : "No paired devices"
+                            font.family: Theme.ui
                             font.pixelSize: 12
-                            font.bold: true
+                            font.weight: Font.Medium
                             color: Theme.fg
                         }
                         Text {
@@ -575,6 +584,7 @@ Item {
                             text: root.lastError !== ""
                                 ? root.lastError
                                 : "Pair a device from KDE Connect to get started."
+                            font.family: Theme.ui
                             font.pixelSize: 10
                             color: Theme.fgMuted
                             wrapMode: Text.Wrap
@@ -587,14 +597,17 @@ Item {
                 // Yenile
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 28
-                    radius: 6
-                    color: refreshMa.containsMouse ? Theme.surfaceVariant : Theme.surface
+                    height: 30
+                    radius: Theme.controlRadius
+                    color: refreshMa.containsMouse ? Theme.surfaceHigh : Theme.surface
+                    border.color: Theme.border
+                    border.width: 1
 
                     Text {
                         anchors.centerIn: parent
                         text: root.refreshing ? "Refreshing…" : "Refresh"
-                        font.pixelSize: 11
+                        font.family: Theme.ui
+                        font.pixelSize: 10
                         color: Theme.fg
                     }
 
@@ -626,13 +639,14 @@ Item {
 
         implicitWidth: 30
         implicitHeight: 22
-        radius: 4
-        color: buttonMa.containsMouse ? Theme.surfaceVariant : Theme.background
+        radius: Theme.controlRadius
+        color: buttonMa.containsMouse ? Theme.surfaceHigh : Theme.surface
 
         Text {
             anchors.centerIn: parent
             text: button.glyph
             font.pixelSize: 11
+            font.family: Theme.iconFont
             color: Theme.fg
         }
 
@@ -651,6 +665,7 @@ Item {
             contentItem: Text {
                 text: button.tip
                 color: Theme.fg
+                font.family: Theme.ui
                 font.pixelSize: 10
             }
             background: Rectangle {

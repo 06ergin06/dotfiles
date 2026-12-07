@@ -227,7 +227,7 @@ Item {
             id: clipPopup
             implicitWidth: 380
             implicitHeight: 480
-            radius: Theme.barRadius
+            radius: Theme.panelRadius
             color: Theme.background
             anchors.centerIn: parent
 
@@ -248,14 +248,15 @@ Item {
                     TextField {
                         id: searchField
                         Layout.fillWidth: true
-                        height: 30
-                        topPadding: 8; bottomPadding: 8; leftPadding: 10; rightPadding: 10
-                        placeholderText: "Search clipboard..."
+                        height: 34
+                        topPadding: 8; bottomPadding: 8; leftPadding: 14; rightPadding: 14
+                        placeholderText: "Search clipboard…"
                         color: Theme.fg
                         placeholderTextColor: Theme.fgMuted
+                        font.family: Theme.ui
                         font.pixelSize: 12
                         background: Rectangle {
-                            radius: 6
+                            radius: Theme.controlRadius
                             color: Theme.surface
                             border.color: Theme.border
                             border.width: 1
@@ -278,13 +279,18 @@ Item {
                     }
 
                     Rectangle {
-                        height: 30; width: 56; radius: 6
-                        color: clearMa.containsMouse ? Theme.surfaceVariant : Theme.surface
+                        height: 34; width: 60; radius: Theme.controlRadius
+                        color: clearMa.containsMouse ? Theme.surfaceHigh : Theme.surface
+                        border.color: Theme.border
+                        border.width: 1
                         visible: root.items.length > 0
 
                         Text {
                             anchors.centerIn: parent
-                            text: "Clear"; font.pixelSize: 10; color: Theme.error
+                            text: "Clear"
+                            font.family: Theme.ui
+                            font.pixelSize: 10
+                            color: clearMa.containsMouse ? Theme.red : Theme.fgMuted
                         }
 
                         MouseArea {
@@ -408,6 +414,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.label
+                                        font.family: Theme.ui
                                         font.pixelSize: 11
                                         color: index === itemList.currentIndex ? Theme.accentFg : Theme.fg
                                         elide: Text.ElideRight
@@ -418,7 +425,8 @@ Item {
                                         Layout.fillWidth: true
                                         visible: modelData.meta !== ""
                                         text: modelData.meta
-                                        font.pixelSize: 9
+                                        font.family: Theme.mono
+                                        font.pixelSize: 8
                                         color: index === itemList.currentIndex ? Theme.accentFg : Theme.fgMuted
                                         opacity: 0.85
                                         elide: Text.ElideRight
@@ -436,7 +444,8 @@ Item {
                                         anchors.centerIn: parent
                                         text: root.trashGlyph
                                         font.pixelSize: 10
-                                        color: Theme.error
+                                        font.family: Theme.iconFont
+                                        color: trashMa.containsMouse ? Theme.red : Theme.fgMuted
                                     }
 
                                     MouseArea {
@@ -466,8 +475,9 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.lastError !== "" ? "Clipboard unavailable"
                                 : (root.items.length === 0 ? "Clipboard is empty" : "No matches")
+                            font.family: Theme.ui
                             font.pixelSize: 12
-                            font.bold: true
+                            font.weight: Font.Medium
                             color: Theme.fg
                         }
                         Text {
@@ -476,6 +486,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.lastError !== "" ? root.lastError
                                 : (root.items.length === 0 ? "Copy something to see it here." : "Try a different search.")
+                            font.family: Theme.ui
                             font.pixelSize: 10
                             color: Theme.fgMuted
                             wrapMode: Text.Wrap

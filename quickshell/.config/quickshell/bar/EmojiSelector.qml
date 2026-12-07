@@ -95,7 +95,7 @@ Item {
             id: emojiPopup
             implicitWidth: 340
             implicitHeight: 420
-            radius: Theme.barRadius
+            radius: Theme.panelRadius
             color: Theme.background
             anchors.centerIn: parent
 
@@ -112,17 +112,18 @@ Item {
                 TextField {
                     id: searchField
                     Layout.fillWidth: true
-                    height: 28
+                    height: 34
                     topPadding: 8
                     bottomPadding: 8
-                    leftPadding: 8
-                    rightPadding: 8
-                    placeholderText: "Search emoji..."
+                    leftPadding: 14
+                    rightPadding: 14
+                    placeholderText: "Search emoji…"
                     color: Theme.fg
                     placeholderTextColor: Theme.fgMuted
+                    font.family: Theme.ui
                     font.pixelSize: 12
                     background: Rectangle {
-                        radius: 6
+                        radius: Theme.controlRadius
                         color: Theme.surface
                     }
                     onTextChanged: root.searchText = text
@@ -141,7 +142,7 @@ Item {
 
                             height: 24
                             width: 32
-                            radius: 6
+                            radius: Theme.controlRadius
                             color: root.currentCat === modelData.cat ? Theme.accent : Theme.surface
 
                             Text {
@@ -165,7 +166,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 6
+                    radius: Theme.controlRadius
                     color: Theme.surface
                     clip: true
 
@@ -188,7 +189,7 @@ Item {
 
                                     width: 38
                                     height: 38
-                                    radius: 6
+                                    radius: Theme.controlRadius
                                     color: ma.containsMouse ? Theme.surfaceVariant : "transparent"
 
                                     Text {

@@ -63,10 +63,12 @@ Item {
 
         Rectangle {
             id: launcherPopup
-            implicitWidth: 500
-            implicitHeight: 480
-            radius: Theme.barRadius
-            color: Theme.background
+            implicitWidth: 640
+            implicitHeight: 560
+            radius: Theme.panelRadius
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
             anchors.centerIn: parent
 
             MouseArea {
@@ -82,14 +84,15 @@ Item {
                 TextField {
                     id: searchField
                     Layout.fillWidth: true
-                    height: 36
-                    topPadding: 8; bottomPadding: 8; leftPadding: 12; rightPadding: 12
-                    placeholderText: "Launch application..."
+                    height: 44
+                    topPadding: 10; bottomPadding: 10; leftPadding: 18; rightPadding: 18
+                    placeholderText: "Search applications…"
                     color: Theme.fg
                     placeholderTextColor: Theme.fgMuted
+                    font.family: Theme.ui
                     font.pixelSize: 14
                     background: Rectangle {
-                        radius: 8; color: Theme.surface
+                        radius: Theme.controlRadius; color: Theme.surfaceVariant
                         border.color: Theme.border; border.width: 1
                     }
                     onTextChanged: {
@@ -117,8 +120,8 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 8
-                    color: Theme.surface
+                    radius: Theme.controlRadius
+                    color: "transparent"
 
                     ListView {
                         id: itemList
@@ -157,8 +160,8 @@ Item {
                             required property int index
 
                             width: itemList.width
-                            height: 44
-                            radius: 8
+                            height: 46
+                            radius: Theme.controlRadius
                             color: {
                                 if (index === itemList.currentIndex) return Theme.accent;
                                 if (ma.containsMouse) return Theme.surfaceVariant;
@@ -171,14 +174,14 @@ Item {
                                 spacing: 10
 
                                 Rectangle {
-                                    width: 32; height: 32; radius: 6; color: Theme.background
+                                    width: 30; height: 30; radius: Theme.controlRadius; color: Theme.surfaceVariant
 
                                     Image {
                                         id: appIcon
                                         anchors.centerIn: parent
-                                        width: 24; height: 24
+                                        width: 20; height: 20
                                         source: modelData.icon !== "" ? Quickshell.iconPath(modelData.icon) : ""
-                                        sourceSize.width: 24; sourceSize.height: 24
+                                        sourceSize.width: 20; sourceSize.height: 20
                                         fillMode: Image.PreserveAspectFit
                                         asynchronous: true
                                         visible: status === Image.Ready
@@ -187,7 +190,8 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: ""
-                                        font.pixelSize: 16
+                                        font.pixelSize: 15
+                                        font.family: Theme.iconFont
                                         color: Theme.fgMuted
                                         visible: modelData.icon === "" || appIcon.status !== Image.Ready
                                     }
@@ -201,6 +205,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.name
+                                        font.family: Theme.ui
                                         font.pixelSize: 13
                                         font.weight: Font.Medium
                                         color: index === itemList.currentIndex ? Theme.accentFg : Theme.fg
@@ -210,7 +215,8 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.execString
-                                        font.pixelSize: 10
+                                        font.family: Theme.mono
+                                        font.pixelSize: 9
                                         color: index === itemList.currentIndex ? Theme.accentFg : Theme.fgMuted
                                         elide: Text.ElideRight
                                         visible: root.filterText !== ""
@@ -239,8 +245,10 @@ Item {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: filteredItems.length + " applications"
-                    font.pixelSize: 10
+                    text: (filteredItems.length + (filteredItems.length === 1 ? " application" : " applications")).toUpperCase()
+                    font.family: Theme.mono
+                    font.pixelSize: 8
+                    font.letterSpacing: 1.2
                     color: Theme.fgMuted
                 }
             }

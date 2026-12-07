@@ -10,6 +10,8 @@ Item {
     implicitWidth: 20
     implicitHeight: 20
 
+    readonly property bool isBalanced: PowerProfiles.profile === PowerProfile.Balanced
+
     readonly property string profileIcon: {
         if (PowerProfiles.profile === PowerProfile.PowerSaver) return ""
         if (PowerProfiles.profile === PowerProfile.Performance) return ""
@@ -22,6 +24,7 @@ Item {
         anchors.centerIn: parent
         text: root.profileIcon
         font.pixelSize: 14
+        font.family: Theme.iconFont
         color: root.iconColor
     }
 

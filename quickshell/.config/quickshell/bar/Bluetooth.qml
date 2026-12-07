@@ -204,14 +204,17 @@ Item {
 
                     Text {
                         text: "Bluetooth"
-                        font.pixelSize: 14
-                        font.bold: true
+                        font.family: Theme.ui
+                        font.pixelSize: 15
+                        font.weight: Font.Medium
                         color: Theme.fg
                     }
 
                     Text {
-                        text: !root.adapter ? "No adapter" : (root.adapter.enabled ? "On" : "Off")
-                        font.pixelSize: 10
+                        text: (!root.adapter ? "No adapter" : (root.adapter.enabled ? "On" : "Off")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
                         color: Theme.fgMuted
                     }
 
@@ -238,7 +241,7 @@ Item {
                         Rectangle {
                             width: 16
                             height: 16
-                            radius: 8
+                            radius: Theme.controlRadius
                             color: root.adapter && root.adapter.enabled ? Theme.accentFg : Theme.fg
                             x: root.adapter && root.adapter.enabled ? toggle.width - width - 3 : 3
                             y: 2
@@ -267,7 +270,7 @@ Item {
                     Rectangle {
                         width: scanLabel.implicitWidth + 18
                         height: 24
-                        radius: 6
+                        radius: Theme.controlRadius
                         color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.border
                         border.width: 1
@@ -275,8 +278,10 @@ Item {
                         Text {
                             id: scanLabel
                             anchors.centerIn: parent
-                            text: root.adapter && root.adapter.discovering ? "Stop Scan" : "Scan"
-                            font.pixelSize: 10
+                            text: root.adapter && root.adapter.discovering ? "STOP SCAN" : "SCAN"
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
                             color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.fg
                         }
 
@@ -297,8 +302,10 @@ Item {
                     }
 
                     Text {
-                        text: deviceList.count + (deviceList.count === 1 ? " device" : " devices")
-                        font.pixelSize: 10
+                        text: (deviceList.count + (deviceList.count === 1 ? " device" : " devices")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
                         color: Theme.fgMuted
                     }
                 }
@@ -332,7 +339,7 @@ Item {
 
                             width: ListView.view ? ListView.view.width : 0
                             height: 54
-                            radius: 8
+                            radius: Theme.controlRadius
                             color: rowHover.hovered
                                 ? Theme.surfaceVariant
                                 : (modelData.connected ? Theme.surface : "transparent")
@@ -357,6 +364,7 @@ Item {
                                         Layout.fillWidth: true
                                         text: modelData.name || modelData.deviceName
                                             || modelData.address || "Unknown device"
+                                        font.family: Theme.ui
                                         font.pixelSize: 12
                                         font.bold: modelData.connected
                                         color: Theme.fg
@@ -367,8 +375,10 @@ Item {
                                         spacing: 4
 
                                         Text {
-                                            text: root.statusText(modelData)
-                                            font.pixelSize: 10
+                                            text: root.statusText(modelData).toUpperCase()
+                                            font.family: Theme.mono
+                                            font.pixelSize: 8
+                                            font.letterSpacing: 1
                                             color: modelData.connected ? Theme.accent : Theme.fgMuted
                                         }
 
@@ -400,7 +410,7 @@ Item {
                                     Layout.alignment: Qt.AlignVCenter
                                     width: actionLabel.implicitWidth + 16
                                     height: 24
-                                    radius: 6
+                                    radius: Theme.controlRadius
                                     color: modelData.connected
                                         ? (actionMouse.containsMouse ? Theme.surfaceVariant : Theme.surface)
                                         : (actionMouse.containsMouse
@@ -413,8 +423,9 @@ Item {
                                         id: actionLabel
                                         anchors.centerIn: parent
                                         text: root.actionText(modelData)
+                                        font.family: Theme.ui
                                         font.pixelSize: 10
-                                        color: modelData.connected ? Theme.error : Theme.accentFg
+                                        color: modelData.connected ? Theme.fg : Theme.accentFg
                                     }
 
                                     MouseArea {
@@ -457,6 +468,7 @@ Item {
                                 return "Searching for nearby devices…"
                             return "No devices found.\nPress \"Scan\" to search."
                         }
+                        font.family: Theme.ui
                         font.pixelSize: 11
                         color: Theme.fgMuted
                         lineHeight: 1.2

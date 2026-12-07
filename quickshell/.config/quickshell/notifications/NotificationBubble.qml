@@ -12,7 +12,7 @@ Rectangle {
     implicitWidth: 360
     implicitHeight: layout.implicitHeight + 20
 
-    radius: 8
+    radius: Theme.cardRadius
     color: Theme.background
     border.color: Theme.borderAccent
     border.width: 1
@@ -55,8 +55,9 @@ Rectangle {
                         var name = bubble.notification.appName || "?"
                         return name.charAt(0).toUpperCase()
                     }
+                    font.family: Theme.ui
                     font.pixelSize: 11
-                    font.bold: true
+                    font.weight: Font.Bold
                     color: Theme.accentFg
                 }
             }
@@ -64,8 +65,9 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: bubble.notification.appName || "Unknown"
-                font.pixelSize: 12
-                font.bold: true
+                font.family: Theme.ui
+                font.pixelSize: 11
+                font.weight: Font.Medium
                 color: Theme.accent
                 elide: Text.ElideRight
             }
@@ -89,8 +91,9 @@ Rectangle {
             id: summaryLabel
             Layout.fillWidth: true
             text: bubble.cleanHtml(bubble.notification.summary || "")
+            font.family: Theme.ui
             font.pixelSize: 13
-            font.bold: true
+            font.weight: Font.Medium
             color: Theme.fg
             wrapMode: Text.Wrap
             maximumLineCount: 1
@@ -101,7 +104,8 @@ Rectangle {
             id: bodyLabel
             Layout.fillWidth: true
             text: bubble.cleanHtml(bubble.notification.body || "")
-            font.pixelSize: 12
+            font.family: Theme.ui
+            font.pixelSize: 11
             font.weight: Font.Normal
             color: Theme.fg
             wrapMode: Text.Wrap
