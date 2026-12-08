@@ -225,11 +225,18 @@ Item {
 
         Rectangle {
             id: clipPopup
-            implicitWidth: 380
-            implicitHeight: 480
+            width: 520
+            height: 560
             radius: Theme.panelRadius
-            color: Theme.background
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
             anchors.centerIn: parent
+
+            opacity: overlay.visible ? 1 : 0
+            scale: overlay.visible ? 1 : 0.97
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent
@@ -238,58 +245,47 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 6
+                anchors.margins: 16
+                spacing: 10
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: 8
 
-                    TextField {
-                        id: searchField
-                        Layout.fillWidth: true
-                        height: 34
-                        topPadding: 8; bottomPadding: 8; leftPadding: 14; rightPadding: 14
-                        placeholderText: "Search clipboard…"
+                    Text {
+                        text: "CLIPBOARD"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
                         color: Theme.fg
-                        placeholderTextColor: Theme.fgMuted
-                        font.family: Theme.ui
-                        font.pixelSize: 12
-                        background: Rectangle {
-                            radius: Theme.controlRadius
-                            color: Theme.surface
-                            border.color: Theme.border
-                            border.width: 1
-                        }
-                        onTextChanged: root.filterText = text
+                    }
 
-                        Keys.onPressed: event => {
-                            if (event.key === Qt.Key_Down) {
-                                if (root.filteredItems.length > 0) {
-                                    itemList.currentIndex = 0;
-                                    itemList.forceActiveFocus();
-                                }
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                                if (root.filteredItems.length > 0)
-                                    root.copyItem(root.filteredItems[Math.max(0, itemList.currentIndex)]);
-                                event.accepted = true;
-                            }
-                        }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: (root.filteredItems.length + (root.filteredItems.length === 1 ? " ITEM" : " ITEMS")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
+                        color: Theme.fgMuted
                     }
 
                     Rectangle {
-                        height: 34; width: 60; radius: Theme.controlRadius
+                        visible: root.items.length > 0
+                        width: 64
+                        height: 22
+                        radius: Theme.controlRadius
                         color: clearMa.containsMouse ? Theme.surfaceHigh : Theme.surface
                         border.color: Theme.border
                         border.width: 1
-                        visible: root.items.length > 0
 
                         Text {
                             anchors.centerIn: parent
-                            text: "Clear"
-                            font.family: Theme.ui
-                            font.pixelSize: 10
+                            text: "CLEAR"
+                            font.family: Theme.mono
+                            font.pixelSize: 7
+                            font.letterSpacing: 0.5
                             color: clearMa.containsMouse ? Theme.red : Theme.fgMuted
                         }
 
@@ -305,103 +301,181 @@ Item {
 
                 Rectangle {
                     Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                }
+
+                TextField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    height: 40
+                    topPadding: 10
+                    bottomPadding: 10
+                    leftPadding: 16
+                    rightPadding: 16
+                    placeholderText: "Search clipboard…"
+                    color: Theme.fg
+                    placeholderTextColor: Theme.fgMuted
+                    font.family: Theme.ui
+                    font.pixelSize: 13
+                    background: Rectangle {
+                        radius: Theme.controlRadius
+                        color: Theme.surfaceVariant
+                        border.color: Theme.border
+                        border.width: 1
+                    }
+
+                    onTextChanged: {
+                        root.filterText = text
+                        itemList.currentIndex = 0
+                        itemList.contentY = 0
+                    }
+
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Down) {
+                            if (root.filteredItems.length > 0)
+                                itemList.currentIndex = Math.min(root.filteredItems.length - 1,
+                                    Math.max(0, itemList.currentIndex) + 1)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Up) {
+                            itemList.currentIndex = Math.max(0, itemList.currentIndex - 1)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (itemList.currentIndex >= 0 && itemList.currentIndex < root.filteredItems.length)
+                                root.copyItem(root.filteredItems[itemList.currentIndex])
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Delete) {
+                            if (itemList.currentIndex >= 0 && itemList.currentIndex < root.filteredItems.length)
+                                root.deleteItem(root.filteredItems[itemList.currentIndex].id)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Escape) {
+                            overlay.visible = false
+                            event.accepted = true
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 6
-                    color: Theme.surface
-                    clip: true
 
                     ListView {
                         id: itemList
                         anchors.fill: parent
-                        anchors.margins: 4
                         model: root.filteredItems
                         spacing: 2
-                        focus: true
                         clip: true
                         currentIndex: 0
+                        boundsBehavior: Flickable.StopAtBounds
 
-                        Keys.onPressed: event => {
-                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                                if (itemList.currentIndex >= 0 && itemList.currentIndex < root.filteredItems.length)
-                                    root.copyItem(root.filteredItems[itemList.currentIndex]);
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_Delete) {
-                                if (itemList.currentIndex >= 0 && itemList.currentIndex < root.filteredItems.length)
-                                    root.deleteItem(root.filteredItems[itemList.currentIndex].id);
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_Up) {
-                                if (itemList.currentIndex <= 0) {
-                                    itemList.currentIndex = 0;
-                                    searchField.forceActiveFocus();
-                                } else {
-                                    itemList.currentIndex--;
-                                }
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_Down) {
-                                if (root.filteredItems.length > 0)
-                                    itemList.currentIndex = Math.min(root.filteredItems.length - 1, itemList.currentIndex + 1);
-                                event.accepted = true;
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0)
+                                positionViewAtIndex(currentIndex, ListView.Contain)
+                        }
+
+                        Behavior on contentY {
+                            enabled: !itemList.dragging
+                            NumberAnimation {
+                                duration: 220
+                                easing.type: Easing.OutCubic
                             }
                         }
 
                         delegate: Rectangle {
+                            id: clipRow
                             required property var modelData
                             required property int index
 
-                            width: itemList.width - 8
-                            height: modelData.isImage ? 54 : 38
-                            radius: 6
-                            color: index === itemList.currentIndex
-                                ? Theme.accent
-                                : (rowMa.containsMouse ? Theme.surfaceVariant : "transparent")
+                            readonly property bool selected: index === itemList.currentIndex
 
-                            Component.onCompleted: {
-                                if (modelData.isImage)
-                                    root.requestThumb(modelData.id);
-                            }
-                            onModelDataChanged: {
-                                if (modelData && modelData.isImage)
-                                    root.requestThumb(modelData.id);
+                            width: ListView.view.width
+                            height: 58
+                            color: "transparent"
+                            transformOrigin: Item.Center
+                            z: selected ? 1 : 0
+                            scale: selected ? 1.03 : (rowMouse.containsMouse ? 1.015 : 1.0)
+
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: 300
+                                    easing.type: Easing.OutCubic
+                                }
                             }
 
                             MouseArea {
-                                id: rowMa
+                                id: rowMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
+                                onEntered: itemList.currentIndex = index
                                 onClicked: {
-                                    itemList.currentIndex = index;
-                                    root.copyItem(modelData);
+                                    itemList.currentIndex = index
+                                    root.copyItem(modelData)
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                radius: Theme.cardRadius
+                                color: clipRow.selected
+                                    ? Theme.surfaceHigh
+                                    : (rowMouse.containsMouse ? Theme.surfaceVariant : "transparent")
+                                border.color: clipRow.selected ? Theme.borderAccent : "transparent"
+                                border.width: 1
+
+                                Behavior on color {
+                                    ColorAnimation { duration: 200 }
+                                }
+                            }
+
+                            Rectangle {
+                                x: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 22
+                                radius: 1
+                                color: Theme.accent
+                                opacity: clipRow.selected ? 1 : 0
+
+                                Behavior on opacity {
+                                    NumberAnimation { duration: 180 }
                                 }
                             }
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.margins: 6
-                                spacing: 8
+                                anchors.leftMargin: 18
+                                anchors.rightMargin: 10
+                                anchors.topMargin: 6
+                                anchors.bottomMargin: 6
+                                spacing: 10
 
                                 Rectangle {
-                                    visible: modelData.isImage
-                                    implicitWidth: 42
-                                    implicitHeight: 42
-                                    radius: 4
-                                    color: Theme.background
+                                    width: 44
+                                    height: 44
+                                    radius: Theme.controlRadius
+                                    color: Theme.surfaceVariant
+                                    border.color: clipRow.selected ? Theme.borderAccent : Theme.border
+                                    border.width: 1
                                     clip: true
 
                                     Image {
                                         id: thumb
                                         anchors.fill: parent
-                                        source: root.thumbSource(modelData.id)
+                                        source: modelData.isImage ? root.thumbSource(modelData.id) : ""
                                         fillMode: Image.PreserveAspectCrop
                                         asynchronous: true
                                         cache: true
+                                        visible: modelData.isImage && status === Image.Ready
                                     }
 
                                     Text {
                                         anchors.centerIn: parent
-                                        visible: thumb.status !== Image.Ready
-                                        text: root.imageGlyph
-                                        font.pixelSize: 15
+                                        visible: !modelData.isImage || thumb.status !== Image.Ready
+                                        text: modelData.isImage ? root.imageGlyph : ""
+                                        font.pixelSize: 16
+                                        font.family: Theme.iconFont
                                         color: Theme.fgMuted
                                     }
                                 }
@@ -409,14 +483,15 @@ Item {
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
-                                    spacing: 1
+                                    spacing: 2
 
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.label
                                         font.family: Theme.ui
-                                        font.pixelSize: 11
-                                        color: index === itemList.currentIndex ? Theme.accentFg : Theme.fg
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
+                                        color: Theme.fg
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
                                     }
@@ -427,8 +502,7 @@ Item {
                                         text: modelData.meta
                                         font.family: Theme.mono
                                         font.pixelSize: 8
-                                        color: index === itemList.currentIndex ? Theme.accentFg : Theme.fgMuted
-                                        opacity: 0.85
+                                        color: Theme.fgMuted
                                         elide: Text.ElideRight
                                     }
                                 }
@@ -436,9 +510,9 @@ Item {
                                 Rectangle {
                                     implicitWidth: 22
                                     implicitHeight: 22
-                                    radius: 4
-                                    color: Theme.background
-                                    visible: index === itemList.currentIndex || rowMa.containsMouse || trashMa.containsMouse
+                                    radius: Theme.controlRadius
+                                    color: trashMa.containsMouse ? Theme.surfaceHigh : "transparent"
+                                    visible: clipRow.selected || rowMouse.containsMouse || trashMa.containsMouse
 
                                     Text {
                                         anchors.centerIn: parent
@@ -457,29 +531,39 @@ Item {
                                     }
                                 }
                             }
+
+                            Component.onCompleted: {
+                                if (modelData.isImage)
+                                    root.requestThumb(modelData.id)
+                            }
+                            onModelDataChanged: {
+                                if (modelData && modelData.isImage)
+                                    root.requestThumb(modelData.id)
+                            }
                         }
 
                         ScrollBar.vertical: ScrollBar {
+                            active: true
                             policy: ScrollBar.AsNeeded
                         }
                     }
 
-                    // Boş / hata durumu
                     ColumnLayout {
                         anchors.centerIn: parent
-                        width: parent.width - 32
+                        width: parent.width - 40
                         spacing: 4
                         visible: root.filteredItems.length === 0
 
                         Text {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.lastError !== "" ? "Clipboard unavailable"
-                                : (root.items.length === 0 ? "Clipboard is empty" : "No matches")
-                            font.family: Theme.ui
-                            font.pixelSize: 12
-                            font.weight: Font.Medium
-                            color: Theme.fg
+                            text: root.lastError !== "" ? "CLIPBOARD UNAVAILABLE"
+                                : (root.items.length === 0 ? "CLIPBOARD EMPTY" : "NO MATCHES")
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
+                            color: Theme.fgMuted
                         }
+
                         Text {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.fillWidth: true
@@ -488,7 +572,7 @@ Item {
                                 : (root.items.length === 0 ? "Copy something to see it here." : "Try a different search.")
                             font.family: Theme.ui
                             font.pixelSize: 10
-                            color: Theme.fgMuted
+                            color: Theme.fgFaint
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
                         }
@@ -506,8 +590,9 @@ Item {
             searchField.text = "";
             root.filterText = "";
             itemList.currentIndex = 0;
+            itemList.contentY = 0;
             refresh();
-            searchField.forceActiveFocus();
+            Qt.callLater(function () { searchField.forceActiveFocus() });
         }
     }
 }
