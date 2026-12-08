@@ -83,7 +83,9 @@ Item {
     }
 
     function insertEmoji(emoji) {
-        Quickshell.execDetached(["sh", "-c", 'wl-copy "' + emoji + '" && wtype -M ctrl v && wtype -M shift Insert']);
+        // Emoji'yi panoya kopyala; wtype varsa otomatik yapıştırmayı da dene.
+        Quickshell.execDetached(["sh", "-c",
+            "wl-copy '" + emoji + "' && (command -v wtype >/dev/null 2>&1 && wtype -M ctrl -k v -m ctrl || true)"]);
         searchText = "";
         overlay.visible = false;
     }
@@ -93,11 +95,18 @@ Item {
 
         Rectangle {
             id: emojiPopup
-            implicitWidth: 340
-            implicitHeight: 420
+            width: 520
+            height: 560
             radius: Theme.panelRadius
-            color: Theme.background
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
             anchors.centerIn: parent
+
+            opacity: overlay.visible ? 1 : 0
+            scale: overlay.visible ? 1 : 0.97
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent
@@ -106,107 +115,245 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 6
+                anchors.margins: 16
+                spacing: 10
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: "EMOJI"
+                        font.family: Theme.dot
+                        font.pixelSize: 22
+                        color: Theme.fg
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Text {
+                        text: (root.filteredList.length + (root.filteredList.length === 1 ? " EMOJI" : " EMOJIS")).toUpperCase()
+                        font.family: Theme.mono
+                        font.pixelSize: 8
+                        font.letterSpacing: 1.2
+                        color: Theme.fgMuted
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.border
+                }
 
                 TextField {
                     id: searchField
                     Layout.fillWidth: true
-                    height: 34
-                    topPadding: 8
-                    bottomPadding: 8
-                    leftPadding: 14
-                    rightPadding: 14
+                    height: 40
+                    topPadding: 10
+                    bottomPadding: 10
+                    leftPadding: 16
+                    rightPadding: 16
                     placeholderText: "Search emoji…"
                     color: Theme.fg
                     placeholderTextColor: Theme.fgMuted
                     font.family: Theme.ui
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     background: Rectangle {
                         radius: Theme.controlRadius
-                        color: Theme.surface
+                        color: Theme.surfaceVariant
+                        border.color: Theme.border
+                        border.width: 1
                     }
-                    onTextChanged: root.searchText = text
+                    onTextChanged: {
+                        root.searchText = text
+                        emojiGrid.currentIndex = 0
+                        emojiGrid.contentY = 0
+                    }
+
+                    Keys.onPressed: event => {
+                        const count = root.filteredList.length
+                        const columns = Math.max(1, Math.floor(emojiGrid.width / emojiGrid.cellWidth))
+                        const index = emojiGrid.currentIndex
+                        const col = index % columns
+
+                        if (event.key === Qt.Key_Down) {
+                            if (index + columns < count)
+                                emojiGrid.currentIndex = index + columns
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Up) {
+                            if (index - columns >= 0)
+                                emojiGrid.currentIndex = index - columns
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Right) {
+                            if (col < columns - 1 && index + 1 < count)
+                                emojiGrid.currentIndex = index + 1
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Left) {
+                            if (col > 0)
+                                emojiGrid.currentIndex = index - 1
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            if (index >= 0 && index < count)
+                                root.insertEmoji(root.filteredList[index])
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Escape) {
+                            overlay.visible = false
+                            event.accepted = true
+                        }
+                    }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: 6
 
                     Repeater {
                         model: root.emojis
 
                         delegate: Rectangle {
                             required property var modelData
-                            required property int index
 
-                            height: 24
-                            width: 32
+                            readonly property bool selected: root.currentCat === modelData.cat
+
+                            height: 26
+                            width: catLabel.implicitWidth + 14
                             radius: Theme.controlRadius
-                            color: root.currentCat === modelData.cat ? Theme.accent : Theme.surface
+                            color: selected
+                                ? Theme.surfaceHigh
+                                : (catMouse.containsMouse ? Theme.surfaceVariant : "transparent")
+                            border.color: selected ? Theme.borderAccent : "transparent"
+                            border.width: 1
 
                             Text {
+                                id: catLabel
                                 anchors.centerIn: parent
-                                text: modelData.list[0]
-                                font.pixelSize: 14
+                                text: modelData.cat.toUpperCase()
+                                font.family: Theme.mono
+                                font.pixelSize: 7
+                                font.letterSpacing: 0.5
+                                color: selected ? Theme.fg : Theme.fgMuted
                             }
 
                             MouseArea {
+                                id: catMouse
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    root.currentCat = modelData.cat;
-                                    root.searchText = searchField.text;
+                                    root.currentCat = modelData.cat
+                                    searchField.text = ""
+                                    root.searchText = ""
+                                    emojiGrid.currentIndex = 0
+                                    emojiGrid.contentY = 0
                                 }
                             }
                         }
                     }
                 }
 
-                Rectangle {
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Theme.controlRadius
-                    color: Theme.surface
-                    clip: true
 
-                    Flickable {
+                    GridView {
+                        id: emojiGrid
                         anchors.fill: parent
-                        anchors.margins: 4
-                        contentHeight: grid.implicitHeight
-                        contentWidth: grid.implicitWidth
+                        cellWidth: 46
+                        cellHeight: 46
+                        model: root.filteredList
+                        clip: true
+                        currentIndex: 0
+                        boundsBehavior: Flickable.StopAtBounds
 
-                        Grid {
-                            id: grid
-                            columns: 8
-                            spacing: 2
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0)
+                                positionViewAtIndex(currentIndex, GridView.Contain)
+                        }
 
-                            Repeater {
-                                model: root.filteredList
+                        Behavior on contentY {
+                            enabled: !emojiGrid.dragging
+                            NumberAnimation {
+                                duration: 220
+                                easing.type: Easing.OutCubic
+                            }
+                        }
 
-                                delegate: Rectangle {
-                                    required property var modelData
+                        delegate: Rectangle {
+                            id: emojiCell
+                            required property var modelData
+                            required property int index
 
-                                    width: 38
-                                    height: 38
-                                    radius: Theme.controlRadius
-                                    color: ma.containsMouse ? Theme.surfaceVariant : "transparent"
+                            readonly property bool selected: index === emojiGrid.currentIndex
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData
-                                        font.pixelSize: 22
-                                    }
+                            width: 44
+                            height: 44
+                            radius: Theme.controlRadius
+                            z: selected ? 1 : 0
+                            color: selected
+                                ? Theme.surfaceHigh
+                                : (emojiMouse.containsMouse ? Theme.surfaceVariant : "transparent")
+                            border.color: selected ? Theme.borderAccent : "transparent"
+                            border.width: 1
+                            scale: selected ? 1.1 : (emojiMouse.containsMouse ? 1.06 : 1.0)
 
-                                    MouseArea {
-                                        id: ma
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: root.insertEmoji(modelData)
-                                    }
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: 180
+                                    easing.type: Easing.OutCubic
                                 }
                             }
+
+                            Behavior on color {
+                                ColorAnimation { duration: 150 }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData
+                                font.pixelSize: 24
+                            }
+
+                            MouseArea {
+                                id: emojiMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: emojiGrid.currentIndex = index
+                                onClicked: root.insertEmoji(modelData)
+                            }
+                        }
+
+                        ScrollBar.vertical: ScrollBar {
+                            active: true
+                            policy: ScrollBar.AsNeeded
+                        }
+                    }
+
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        width: parent.width - 40
+                        spacing: 4
+                        visible: root.filteredList.length === 0
+
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: "NO EMOJIS"
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
+                            color: Theme.fgMuted
+                        }
+
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Try a different search."
+                            font.family: Theme.ui
+                            font.pixelSize: 10
+                            color: Theme.fgFaint
                         }
                     }
                 }
@@ -222,7 +369,12 @@ Item {
 
     function toggle() {
         overlay.visible = !overlay.visible;
-        if (overlay.visible)
-            searchField.forceActiveFocus();
+        if (overlay.visible) {
+            searchField.text = "";
+            root.searchText = "";
+            emojiGrid.currentIndex = 0;
+            emojiGrid.contentY = 0;
+            Qt.callLater(function () { searchField.forceActiveFocus() });
+        }
     }
 }
