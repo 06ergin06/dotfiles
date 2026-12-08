@@ -21,9 +21,9 @@ Item {
     property string sourceDefaultName: ""
 
     readonly property string icon: {
-        if (sinkMuted || sinkVolume < 0.01) return ""
-        if (sinkVolume < 0.33) return ""
-        return ""
+        if (sinkMuted || sinkVolume < 0.01) return "󰖁"
+        if (sinkVolume < 0.33) return "󰕿"
+        return "󰕾"
     }
 
     Timer {
@@ -207,7 +207,7 @@ Item {
         spacing: 4
         Text {
             text: root.icon
-            font.pixelSize: 16
+            font.pixelSize: 15
             font.family: Theme.iconFont
             color: sinkMuted ? Theme.fgMuted : Theme.fg
         }
@@ -372,7 +372,7 @@ Item {
                                 spacing: 8
 
                                 Text {
-                                    text: ""
+                                    text: "󰕾"
                                     font.family: Theme.iconFont
                                     font.pixelSize: 12
                                     color: modelData.isDefault ? Theme.fg : Theme.fgMuted
@@ -389,7 +389,7 @@ Item {
 
                                 Text {
                                     visible: modelData.isDefault
-                                    text: ""
+                                    text: "󰄬"
                                     font.family: Theme.iconFont
                                     font.pixelSize: 11
                                     color: Theme.fgMuted
@@ -450,7 +450,7 @@ Item {
                         spacing: 8
 
                         Text {
-                            text: ""
+                            text: "󰍬"
                             font.pixelSize: 16
                             font.family: Theme.iconFont
                             color: root.sourceMuted ? Theme.fgMuted : Theme.fg
@@ -516,7 +516,7 @@ Item {
                                 spacing: 8
 
                                 Text {
-                                    text: ""
+                                    text: "󰍬"
                                     font.family: Theme.iconFont
                                     font.pixelSize: 11
                                     color: modelData.isDefault ? Theme.fg : Theme.fgMuted
@@ -533,7 +533,7 @@ Item {
 
                                 Text {
                                     visible: modelData.isDefault
-                                    text: ""
+                                    text: "󰄬"
                                     font.family: Theme.iconFont
                                     font.pixelSize: 11
                                     color: Theme.fgMuted

@@ -18,7 +18,7 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: root.dnd ? "" : ""
+        text: root.dnd ? "󰪑" : "󰂜"
         font.pixelSize: 15
         font.family: Theme.iconFont
         color: root.dnd || root.count > 0 ? Theme.fg : Theme.fgMuted

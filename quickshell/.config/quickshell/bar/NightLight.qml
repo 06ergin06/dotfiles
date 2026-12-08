@@ -18,8 +18,9 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: active ? "" : ""
+        text: active ? "󰖔" : "󰖙"
         font.pixelSize: 18
+        font.family: Theme.iconFont
         color: active ? Theme.accent : Theme.fg
 
         MouseArea {

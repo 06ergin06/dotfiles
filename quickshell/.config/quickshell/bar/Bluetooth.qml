@@ -64,7 +64,7 @@ Item {
         return devices
     }
 
-    readonly property string icon: root.adapter && root.adapter.enabled ? "" : ""
+    readonly property string icon: root.adapter && root.adapter.enabled ? "󰂯" : "󰂲"
     readonly property color iconColor: {
         if (!root.adapter || !root.adapter.enabled) return Theme.fgMuted
         if (root.connected) return Theme.accent
@@ -98,18 +98,18 @@ Item {
     function deviceIcon(device) {
         const icon = (device.icon || "").toLowerCase()
         if (icon.indexOf("headset") !== -1 || icon.indexOf("headphone") !== -1 || icon.indexOf("audio") !== -1)
-            return ""
+            return "󰋋"
         if (icon.indexOf("keyboard") !== -1)
-            return ""
+            return "󰌌"
         if (icon.indexOf("mouse") !== -1)
-            return ""
+            return "󰍽"
         if (icon.indexOf("phone") !== -1)
-            return ""
+            return "󰏲"
         if (icon.indexOf("computer") !== -1 || icon.indexOf("laptop") !== -1)
-            return ""
+            return "󰌢"
         if (icon.indexOf("game") !== -1)
-            return ""
-        return ""
+            return "󰊗"
+        return "󰂯"
     }
 
     // ── Bardaki görünüm ─────────────────────────────────────────────────────
@@ -120,16 +120,9 @@ Item {
 
         Text {
             text: root.icon
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.family: Theme.iconFont
             color: root.iconColor
-        }
-
-        Text {
-            visible: root.hasBattery
-            text: root.batteryPercent + "%"
-            font.pixelSize: 10
-            color: root.batteryColor
         }
     }
 

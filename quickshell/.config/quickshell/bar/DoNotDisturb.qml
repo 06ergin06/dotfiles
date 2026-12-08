@@ -10,7 +10,7 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: active ? "" : "" // DND açıkken çan-kapalı, kapalıyken normal çan
+        text: active ? "󰪑" : "󰂜" // DND açıkken çan-kapalı, kapalıyken normal çan
         font.pixelSize: 15
         font.family: Theme.iconFont
         color: active ? Theme.fg : Theme.fgMuted

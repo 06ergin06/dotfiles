@@ -32,8 +32,8 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: ""
-        font.pixelSize: 14
+        text: "󰛊"
+        font.pixelSize: 15
         font.family: Theme.iconFont
         color: active ? Theme.fg : Theme.fgMuted
     }

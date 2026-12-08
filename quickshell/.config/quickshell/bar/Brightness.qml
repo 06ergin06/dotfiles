@@ -95,7 +95,7 @@ Item {
 
         Text {
             text: root.nlActive ? "󰖔" : "󰖨"
-            font.pixelSize: 16
+            font.pixelSize: 15
             font.family: Theme.iconFont
             color: root.nlActive ? Theme.accent : Theme.fg
         }

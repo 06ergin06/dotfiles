@@ -8,6 +8,8 @@ import Quickshell.Wayland
 Item {
     id: root
 
+    signal closed()
+
     property var items: []
     property string filterText: ""
     property string lastError: ""
@@ -222,6 +224,7 @@ Item {
 
     OverlayWindow {
         id: overlay
+        onVisibleChanged: if (!visible) root.closed()
 
         Rectangle {
             id: clipPopup

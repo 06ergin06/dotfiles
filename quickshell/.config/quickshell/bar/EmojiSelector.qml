@@ -9,6 +9,8 @@ import "EmojiNames.js" as EmojiData
 Item {
     id: root
 
+    signal closed()
+
     property var emojis: [
         {
             cat: "Smileys",
@@ -92,6 +94,7 @@ Item {
 
     OverlayWindow {
         id: overlay
+        onVisibleChanged: if (!visible) root.closed()
 
         Rectangle {
             id: emojiPopup

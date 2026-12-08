@@ -46,8 +46,8 @@ Item {
     // Cihaz sayısına göre popup yüksekliği (çok cihazda 420'de sınırlanır).
     readonly property int popupHeight: Math.max(180, Math.min(Theme.popupMaxHeight, 91 + listContentHeight))
 
-    // fa-mobile_screen_button (Nerd Font). Bağlantı durumu renkle belirtilir.
-    readonly property string deviceGlyph: "\uf10b"
+    // md-cellphone_link (Nerd Font). Bağlantı durumu renkle belirtilir.
+    readonly property string deviceGlyph: "󰄡"
 
     // ── Cihaz listesi ─────────────────────────────────────────────────────────
 

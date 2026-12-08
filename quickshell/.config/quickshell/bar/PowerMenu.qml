@@ -13,18 +13,19 @@ Item {
     property var barWindow: null
 
     readonly property var actions: [
-        { icon: "", label: "Lock", command: ["hyprlock"] },
-        { icon: "", label: "Logout", command: ["hyprctl", "dispatch", "exit"] },
-        { icon: "", label: "Suspend", command: ["systemctl", "suspend"] },
-        { icon: "", label: "Reboot", command: ["systemctl", "reboot"] },
-        { icon: "", label: "Shutdown", command: ["systemctl", "poweroff"], danger: true }
+        { icon: "󰍁", label: "Lock", command: ["hyprlock"] },
+        { icon: "󰍃", label: "Logout", command: ["hyprctl", "dispatch", "exit"] },
+        { icon: "󰤄", label: "Suspend", command: ["systemctl", "suspend"] },
+        { icon: "󰜉", label: "Reboot", command: ["systemctl", "reboot"] },
+        { icon: "󰐥", label: "Shutdown", command: ["systemctl", "poweroff"], danger: true }
     ]
 
     Text {
         id: powerIcon
         anchors.centerIn: parent
-        text: "⏻"
-        font.pixelSize: 14
+        text: "󰐥"
+        font.pixelSize: 15
+        font.family: Theme.iconFont
         color: powerMouse.containsMouse ? Theme.accent : Theme.fg
     }
 

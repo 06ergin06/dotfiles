@@ -172,8 +172,8 @@ Item {
         spacing: 4
 
         Text {
-            text: ""
-            font.pixelSize: 14
+            text: (root.wifiOn && root.wifiAvailable) ? "󰖩" : "󰖪"
+            font.pixelSize: 15
             font.family: Theme.iconFont
             color: root.iconColor
         }
@@ -535,7 +535,7 @@ Item {
 
                                         Text {
                                             visible: networkRow.secured
-                                            text: ""
+                                            text: "󰌾"
                                             font.pixelSize: 9
                                             font.family: Theme.iconFont
                                             color: Theme.fgMuted

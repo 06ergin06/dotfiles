@@ -13,9 +13,9 @@ Item {
     readonly property bool isBalanced: PowerProfiles.profile === PowerProfile.Balanced
 
     readonly property string profileIcon: {
-        if (PowerProfiles.profile === PowerProfile.PowerSaver) return ""
-        if (PowerProfiles.profile === PowerProfile.Performance) return ""
-        return "" // balanced
+        if (PowerProfiles.profile === PowerProfile.PowerSaver) return "󰌪"
+        if (PowerProfiles.profile === PowerProfile.Performance) return "󰉁"
+        return "󰗑" // balanced
     }
     
     readonly property color iconColor: Theme.fg

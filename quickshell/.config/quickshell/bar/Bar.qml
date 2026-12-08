@@ -28,12 +28,18 @@ Scope {
         id: emojiLoader
         active: false
         source: "EmojiSelector.qml"
+        onLoaded: item.closed.connect(function() {
+            Qt.callLater(function() { emojiLoader.active = false })
+        })
     }
 
     Loader {
         id: clipLoader
         active: false
         source: "Clipboard.qml"
+        onLoaded: item.closed.connect(function() {
+            Qt.callLater(function() { clipLoader.active = false })
+        })
     }
 
     QtObject {

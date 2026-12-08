@@ -10,6 +10,7 @@ Item {
     property int temperature: 4000
 
     property int _pendingTemp: 4000
+    property bool _daemonRunning: false
 
     // hyprsunset arka planda çalışan bir daemon; renk sıcaklığını
     // Hyprland'in CTM arayüzü üzerinden uygular (shader derlemesi yok).
@@ -17,29 +18,50 @@ Item {
         id: daemon
         command: ["hyprsunset", "--identity"]
         running: false
-        onExited: (exitCode, exitStatus) => restartTimer.start()
+        onRunningChanged: root._daemonRunning = running
+        onExited: (exitCode, exitStatus) => {
+            root._daemonRunning = false
+            if (root.active) restartTimer.start()
+        }
     }
 
     Timer {
         id: restartTimer
         interval: 1000
         repeat: false
-        onTriggered: if (!daemon.running) daemon.running = true
+        onTriggered: {
+            if (!daemon.running && root.active) {
+                daemon.running = true
+                applyAfterStart.start()
+            }
+        }
     }
 
-    // Başlangıçta daemon zaten çalışıyorsa ikinci bir tane başlatma.
+    // Başlangıçta yalnızca mevcut bir daemon var mı diye bak.
+    // Yoksa başlatma; gece ışığı ilk kez açıldığında başlatılır.
     Process {
         id: findDaemon
         command: ["pgrep", "-x", "hyprsunset"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (this.text.trim() === "") {
-                    daemon.running = true
+                root._daemonRunning = this.text.trim() !== ""
+                if (!root.active)
+                    return
+                if (root._daemonRunning) {
+                    root._ipc(["temperature", String(root.temperature)])
                 } else {
-                    root._ipc(["identity"])
+                    daemon.running = true
+                    applyAfterStart.start()
                 }
             }
         }
+    }
+
+    Timer {
+        id: applyAfterStart
+        interval: 700
+        repeat: false
+        onTriggered: if (root.active) root._ipc(["temperature", String(root.temperature)])
     }
 
     Process {
@@ -79,10 +101,18 @@ Item {
             tempThrottle.start()
     }
 
+    function _ensureDaemon() {
+        if (daemon.running) {
+            root._ipc(["temperature", String(root.temperature)])
+        } else if (!findDaemon.running) {
+            findDaemon.running = true
+        }
+    }
+
     function setEnabled(enabled) {
         root.active = enabled
         if (enabled) {
-            root._applyTemperature(root.temperature)
+            root._ensureDaemon()
         } else {
             root._ipc(["identity"])
         }

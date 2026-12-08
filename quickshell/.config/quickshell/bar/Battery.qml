@@ -54,9 +54,9 @@ Item {
     readonly property int profile: PowerProfiles.profile
 
     readonly property string profileIcon: {
-        if (root.profile === PowerProfile.PowerSaver) return ""
-        if (root.profile === PowerProfile.Performance) return ""
-        return ""
+        if (root.profile === PowerProfile.PowerSaver) return "󰌪"
+        if (root.profile === PowerProfile.Performance) return "󰉁"
+        return "󰗑"
     }
 
     readonly property string profileLabel: {
@@ -68,15 +68,6 @@ Item {
     readonly property color levelColor: {
         if (root.percent <= 15) return Theme.red
         return root.charging ? Theme.accent : Theme.fg
-    }
-
-    readonly property string icon: {
-        if (root.charging) return ""
-        if (root.percent >= 90) return ""
-        if (root.percent >= 75) return ""
-        if (root.percent >= 50) return ""
-        if (root.percent >= 25) return ""
-        return ""
     }
 
     function cycleProfile() {
@@ -132,17 +123,61 @@ Item {
         spacing: 3
 
         Text {
-            text: root.icon
-            font.pixelSize: 13
+            visible: root.charging
+            text: "󰉁"
             font.family: Theme.iconFont
-            color: root.levelColor
+            font.pixelSize: 12
+            color: Theme.accent
         }
 
-        Text {
-            text: root.percent + "%"
-            font.family: Theme.dot
-            font.pixelSize: 12
-            color: root.levelColor
+        Item {
+            id: batteryGlyph
+            implicitWidth: 20
+            implicitHeight: 10
+
+            readonly property color shellColor: {
+                if (root.percent <= 15) return Theme.red
+                if (root.charging) return Theme.accent
+                return Theme.fgMuted
+            }
+
+            Rectangle {
+                id: batteryShell
+                width: 18
+                height: 10
+                radius: 2
+                color: "transparent"
+                border.width: 1
+                border.color: batteryGlyph.shellColor
+            }
+
+            Rectangle {
+                anchors.left: batteryShell.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 2
+                height: 4
+                radius: 1
+                color: batteryGlyph.shellColor
+            }
+
+            Row {
+                anchors.fill: batteryShell
+                anchors.margins: 2
+                spacing: 1
+
+                Repeater {
+                    model: 5
+
+                    Rectangle {
+                        width: (parent.width - 4) / 5
+                        height: parent.height
+                        radius: 0.5
+                        color: index < Math.ceil(root.percent / 20)
+                            ? root.levelColor
+                            : Theme.surfaceHigh
+                    }
+                }
+            }
         }
     }
 
