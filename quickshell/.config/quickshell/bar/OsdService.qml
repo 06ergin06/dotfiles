@@ -14,12 +14,16 @@ Item {
     readonly property string label: {
         if (kind === "brightness")
             return "BRIGHTNESS"
+        if (kind === "keyboard")
+            return "KEYBOARD"
         return muted ? "MUTED" : "VOLUME"
     }
 
     readonly property string icon: {
         if (kind === "brightness")
             return "󰖨"
+        if (kind === "keyboard")
+            return ""
         if (muted || value < 0.01)
             return "󰖁"
         if (value < 0.33)
@@ -43,6 +47,13 @@ Item {
 
     function showBrightness(v) {
         kind = "brightness"
+        value = Math.max(0, Math.min(1, v))
+        muted = false
+        _present()
+    }
+
+    function showKeyboard(v) {
+        kind = "keyboard"
         value = Math.max(0, Math.min(1, v))
         muted = false
         _present()

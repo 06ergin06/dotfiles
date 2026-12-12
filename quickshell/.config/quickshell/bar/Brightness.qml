@@ -93,6 +93,7 @@ Item {
     function setKbdBacklight(v) {
         var level = Math.max(0, Math.min(kbdBacklightMax, Math.round(v)));
         root.kbdBacklight = level;
+        OsdService.showKeyboard(level / kbdBacklightMax);
         kbdSet.command = ["brightnessctl", "-d", "asus::kbd_backlight", "set", String(level)];
         kbdSet.running = true;
     }
