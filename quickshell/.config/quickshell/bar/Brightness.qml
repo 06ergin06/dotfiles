@@ -17,16 +17,12 @@ Item {
     property bool nlActive: NightLightService.active
     property int nlTemp: NightLightService.temperature
     property bool _osdPending: false
-
-    FileView {
-        id: kbdFile
-        path: "/sys/class/leds/asus::kbd_backlight/brightness"
-    }
+    property bool _kbdOsdPending: false
 
     function showKbdOsd() {
-        const val = parseInt(kbdFile.text().trim())
-        if (!isNaN(val))
-            OsdService.showKeyboard(val / kbdBacklightMax)
+        root._kbdOsdPending = true
+        if (!kbdPoll.running)
+            kbdPoll.running = true
     }
 
     function queueNlTemp(t) { NightLightService.setTemperatureThrottled(t) }
@@ -81,8 +77,13 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 var val = parseInt(this.text.trim());
-                if (!isNaN(val))
+                if (!isNaN(val)) {
                     root.kbdBacklight = val;
+                    if (root._kbdOsdPending) {
+                        root._kbdOsdPending = false;
+                        OsdService.showKeyboard(val / root.kbdBacklightMax);
+                    }
+                }
             }
         }
     }
