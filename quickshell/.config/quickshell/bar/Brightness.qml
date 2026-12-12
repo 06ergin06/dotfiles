@@ -17,31 +17,16 @@ Item {
     property bool nlActive: NightLightService.active
     property int nlTemp: NightLightService.temperature
     property bool _osdPending: false
-    property bool _kbdFileReady: false
-    property int _kbdLastFile: -1
 
-    // Fn+F7 / asusctl / bar slider fark etmeksizin LED değişimini yakala.
-    // sysfs inotify desteklemediği için küçük bir yoklama kullanıyoruz.
     FileView {
         id: kbdFile
         path: "/sys/class/leds/asus::kbd_backlight/brightness"
-        onTextChanged: {
-            const val = parseInt(kbdFile.text().trim())
-            if (isNaN(val) || val === root._kbdLastFile)
-                return
-            root._kbdLastFile = val
-            root.kbdBacklight = val
-            if (root._kbdFileReady)
-                OsdService.showKeyboard(val / root.kbdBacklightMax)
-            root._kbdFileReady = true
-        }
     }
 
-    Timer {
-        interval: 250
-        running: true
-        repeat: true
-        onTriggered: kbdFile.reload()
+    function showKbdOsd() {
+        const val = parseInt(kbdFile.text().trim())
+        if (!isNaN(val))
+            OsdService.showKeyboard(val / kbdBacklightMax)
     }
 
     function queueNlTemp(t) { NightLightService.setTemperatureThrottled(t) }
@@ -119,6 +104,7 @@ Item {
     function setKbdBacklight(v) {
         var level = Math.max(0, Math.min(kbdBacklightMax, Math.round(v)));
         root.kbdBacklight = level;
+        OsdService.showKeyboard(level / kbdBacklightMax);
         kbdSet.command = ["brightnessctl", "-d", "asus::kbd_backlight", "set", String(level)];
         kbdSet.running = true;
     }

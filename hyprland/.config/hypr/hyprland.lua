@@ -34,6 +34,8 @@ local menu        = "qs ipc call quickshell toggleLauncher"
    hl.exec_cmd("hypridle &")
    hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
    hl.exec_cmd("quickshell")
+   -- Fn+F7 (ASUS EC) LED değişimini poll ile dinleyip OSD'yi tetikler.
+   hl.exec_cmd("command -v kbd-led-watch >/dev/null 2>&1 && kbd-led-watch")
 end)
 
 

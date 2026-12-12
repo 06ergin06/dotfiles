@@ -24,6 +24,11 @@ Scope {
         }
     }
 
+    function showKbdOsd() {
+        for (var i = 0; i < brightnessItems.length; i++)
+            brightnessItems[i].showKbdOsd()
+    }
+
     Loader {
         id: emojiLoader
         active: false

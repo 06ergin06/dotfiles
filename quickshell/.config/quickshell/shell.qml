@@ -57,5 +57,9 @@ ShellRoot {
         function refreshVolume() {
             bar.refreshVolume()
         }
+
+        function showKbdOsd() {
+            bar.showKbdOsd()
+        }
     }
 }
