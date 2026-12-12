@@ -19,6 +19,8 @@ Item {
     property var sourceList: []
     property string sinkDefaultName: ""
     property string sourceDefaultName: ""
+    property bool _osdPending: false
+    property bool _osdArmed: false
 
     readonly property string icon: {
         if (sinkMuted || sinkVolume < 0.01) return "󰖁"
@@ -37,7 +39,10 @@ Item {
         }
     }
 
-    function refreshVolume() { sinkPoll.running = true; srcPoll.running = true }
+    function refreshVolume() {
+        sinkPoll.running = true
+        srcPoll.running = true
+    }
     function refreshStatus() { statusPoll.running = true }
 
     // Pipewire bildirimleriyle arayüzü canlı tut; dış "refresh" script'ine gerek kalmaz.
@@ -53,8 +58,8 @@ Item {
 
     Connections {
         target: (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) || null
-        function onVolumesChanged() { root.refreshVolume() }
-        function onMutedChanged() { root.refreshVolume() }
+        function onVolumesChanged() { root._osdPending = true; root.refreshVolume() }
+        function onMutedChanged() { root._osdPending = true; root.refreshVolume() }
     }
 
     Connections {
@@ -88,6 +93,13 @@ Item {
                     if (!volSlider.dragging) volSlider.sliderValue = root.sinkVolume
                 }
                 root.sinkMuted = this.text.includes("MUTED")
+
+                if (root._osdPending) {
+                    root._osdPending = false
+                    if (root._osdArmed)
+                        OsdService.showVolume(root.sinkVolume, root.sinkMuted)
+                }
+                root._osdArmed = true
             }
         }
     }

@@ -2,6 +2,7 @@ singleton Theme 1.0 Theme.qml
 singleton DnDManager 1.0 DnDManager.qml
 singleton NotificationStore 1.0 NotificationStore.qml
 singleton NightLightService 1.0 NightLightService.qml
+singleton OsdService 1.0 OsdService.qml
 ActiveWindow 1.0 ActiveWindow.qml
 Bar 1.0 Bar.qml
 Battery 1.0 Battery.qml
@@ -26,3 +27,4 @@ OverlayWindow 1.0 OverlayWindow.qml
 PillButton 1.0 PillButton.qml
 PopupContent 1.0 PopupContent.qml
 Caffeine 1.0 Caffeine.qml
+Osd 1.0 Osd.qml

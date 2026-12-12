@@ -16,10 +16,13 @@ Item {
     readonly property int kbdBacklightMax: 3
     property bool nlActive: NightLightService.active
     property int nlTemp: NightLightService.temperature
+    property bool _osdPending: false
 
     function queueNlTemp(t) { NightLightService.setTemperatureThrottled(t) }
 
-    function refreshBrightness() {
+    function refreshBrightness(showOsd) {
+        if (showOsd === true)
+            root._osdPending = true
         if (brightnessMax > 100)
             brightnessPoll.running = true;
         else
@@ -47,6 +50,11 @@ Item {
                 var val = parseInt(this.text.trim());
                 if (!isNaN(val))
                     root.brightness = val / root.brightnessMax;
+
+                if (root._osdPending) {
+                    root._osdPending = false;
+                    OsdService.showBrightness(root.brightness);
+                }
             }
         }
     }
@@ -77,6 +85,7 @@ Item {
 
     function setBrightness(v) {
         root.brightness = v;
+        OsdService.showBrightness(v);
         brightnessSet.command = ["brightnessctl", "set", String(Math.round(v * brightnessMax))];
         brightnessSet.running = true;
     }

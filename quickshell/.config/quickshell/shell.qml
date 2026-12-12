@@ -18,6 +18,8 @@ ShellRoot {
         onClockClicked: media.toggle()
     }
 
+    Osd {}
+
     NotificationRoot {}
 
     Launcher {
@@ -49,7 +51,7 @@ ShellRoot {
         }
 
         function refreshBrightness() {
-            bar.refreshBrightness()
+            bar.refreshBrightness(true)
         }
 
         function refreshVolume() {

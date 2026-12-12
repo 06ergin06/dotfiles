@@ -12,9 +12,9 @@ Scope {
     property var brightnessItems: []
     property var volumeItems: []
 
-    function refreshBrightness() {
+    function refreshBrightness(showOsd) {
         for (var i = 0; i < brightnessItems.length; i++) {
-            brightnessItems[i].refreshBrightness()
+            brightnessItems[i].refreshBrightness(showOsd)
         }
     }
 
