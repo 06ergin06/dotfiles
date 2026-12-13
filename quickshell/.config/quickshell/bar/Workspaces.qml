@@ -38,37 +38,55 @@ Item {
     RowLayout {
         id: row
         anchors.fill: parent
-        spacing: 5
+        spacing: 6
 
         Repeater {
             model: root.visibleWorkspaces
 
-            delegate: Rectangle {
+            delegate: Item {
                 id: dot
                 required property var modelData
 
                 readonly property bool active: modelData.focused
 
-                implicitWidth: active ? 26 : 7
-                implicitHeight: 7
-                Layout.preferredWidth: active ? 26 : 7
-                Layout.preferredHeight: 7
-                radius: 3.5
-                scale: dotMouse.containsMouse ? 1.15 : 1
+                implicitWidth: active ? 12 : 6
+                implicitHeight: 12
+                Layout.preferredWidth: implicitWidth
+                Layout.preferredHeight: 12
 
-                color: active
-                    ? Theme.fg
-                    : (dotMouse.containsMouse ? Theme.fg : Theme.fgMuted)
+                // Pasif: küçük gri kare
+                Rectangle {
+                    visible: !dot.active
+                    anchors.centerIn: parent
+                    width: 6
+                    height: 6
+                    radius: 1.5
+                    color: dotMouse.containsMouse ? Theme.fg : Theme.fgMuted
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 200
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 160
+                        }
                     }
                 }
 
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: 120
+                // Aktif: çerçeve + iç kare (seçili glif)
+                Rectangle {
+                    visible: dot.active
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 12
+                    radius: 2
+                    color: "transparent"
+                    border.color: Theme.fg
+                    border.width: 1
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 6
+                        height: 6
+                        radius: 1.5
+                        color: Theme.fg
                     }
                 }
 
