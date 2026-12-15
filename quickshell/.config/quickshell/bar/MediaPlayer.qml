@@ -25,12 +25,9 @@ PanelWindow {
     screen: activeScreen
 
     anchors.top: true
+    anchors.bottom: true
     anchors.left: true
-    margins.top: 8
-    margins.left: Math.max(0, ((win.screen ? win.screen.width : 1920) - Theme.popupWidth) / 2)
-
-    implicitWidth: Theme.popupWidth
-    implicitHeight: 420
+    anchors.right: true
     color: "transparent"
 
     // Wayland Layer Shell settings
@@ -41,10 +38,16 @@ PanelWindow {
     property bool active: false
     property var lastPlayer: null
 
+    function close() {
+        if (!active)
+            return;
+        active = false;
+        win.visible = false;
+    }
+
     function toggle() {
         if (active) {
-            active = false;
-            win.visible = false;
+            close();
         } else {
             // Refresh before showing so the overlay never opens with stale
             // metadata/artwork from the last time it was visible.
@@ -236,9 +239,18 @@ PanelWindow {
         function onValuesChanged() { win.syncPlayer() }
     }
 
+    // Boş alana tıklanınca kapat (diğer popup'lar gibi)
+    MouseArea {
+        anchors.fill: parent
+        onClicked: win.close()
+    }
+
     Rectangle {
         id: card
-        anchors.fill: parent
+        width: Theme.popupWidth
+        height: 420
+        x: Math.max(0, ((win.screen ? win.screen.width : 1920) - width) / 2)
+        y: 8
         radius: Theme.panelRadius
         color: Theme.surface
         border.color: Theme.border
@@ -252,6 +264,12 @@ PanelWindow {
         }
         Behavior on scale {
             NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
+        }
+
+        // Kart içine yapılan tıklamalar backdrop'a düşüp popup'ı kapatmasın
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mouse => mouse.accepted = true
         }
 
         ColumnLayout {
