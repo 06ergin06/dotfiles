@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell._Window
 
 // ── Bluetooth göstergesi ve cihaz menüsü ────────────────────────────────────
@@ -20,6 +21,55 @@ Item {
     // Eşleştirme modu: 120 sn boyunca pairable + discoverable
     property bool pairingActive: false
     property int pairingRemaining: 0
+
+    // Tarama: tek ve kalıcı bir bluetoothctl oturumu üzerinden scan on/off.
+    // Böylece StopDiscovery aynı D-Bus istemcisinden gider; sahipsiz kalmaz.
+    property bool scanActive: false
+    property string _pendingScanCmd: ""
+
+    Process {
+        id: scanProc
+        command: ["bluetoothctl"]
+        stdinEnabled: true
+        running: false
+        stdout: SplitParser {
+            onRead: (line) => {
+                if (line.indexOf("Discovery stopped") !== -1
+                        || line.indexOf("Failed to stop discovery") !== -1)
+                    root.finishScan()
+            }
+        }
+        stderr: SplitParser { onRead: (line) => {} }
+        onStarted: {
+            if (root._pendingScanCmd !== "") {
+                scanProc.write(root._pendingScanCmd)
+                root._pendingScanCmd = ""
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root._pendingScanCmd = ""
+            root.scanActive = false
+        }
+    }
+
+    Timer {
+        id: scanQuitFallback
+        interval: 2000
+        repeat: false
+        onTriggered: {
+            if (!root.scanActive && scanProc.running) {
+                scanProc.write("quit\n")
+                root._pendingScanCmd = ""
+            }
+        }
+    }
+
+    Component.onDestruction: {
+        scanQuitFallback.stop()
+        if (scanProc.running)
+            scanProc.write("scan off\nquit\n")
+        root.scanActive = false
+    }
 
     readonly property real headerButtonWidth: Math.max(scanMetrics.width, pairMetrics.width) + 18
 
@@ -85,10 +135,46 @@ Item {
             root.startPairing()
     }
 
-    function toggleScan() {
-        if (!root.adapter || !root.adapter.enabled)
+    function sendScanCmd(cmd) {
+        const data = cmd + "\n"
+        if (scanProc.running) {
+            scanProc.write(data)
+        } else {
+            root._pendingScanCmd = data
+            scanProc.running = true
+        }
+    }
+
+    function startScan() {
+        if (!root.adapter || !root.adapter.enabled || root.scanActive || scanProc.running)
             return
-        root.adapter.discovering = !root.adapter.discovering
+        root.scanActive = true
+        scanQuitFallback.stop()
+        root.sendScanCmd("scan on")
+    }
+
+    function finishScan() {
+        if (root.scanActive || !scanProc.running)
+            return
+        scanQuitFallback.stop()
+        scanProc.write("quit\n")
+    }
+
+    function stopScan() {
+        if (!root.scanActive)
+            return
+        root.scanActive = false
+        if (scanProc.running) {
+            scanProc.write("scan off\n")
+            scanQuitFallback.restart()
+        }
+    }
+
+    function toggleScan() {
+        if (root.scanActive)
+            root.stopScan()
+        else
+            root.startScan()
     }
 
     readonly property var connectedDevice: {
@@ -208,12 +294,21 @@ Item {
             required property var modelData
             visible: false
 
+            Component.onCompleted: {
+                if (modelData.paired && !modelData.trusted)
+                    modelData.trusted = true
+            }
+
             Connections {
                 target: modelData
                 function onConnectedChanged() { root.revision++ }
                 function onBatteryAvailableChanged() { root.revision++ }
                 function onPairingChanged() { root.revision++ }
-                function onPairedChanged() { root.revision++ }
+                function onPairedChanged() {
+                    root.revision++
+                    if (modelData.paired && !modelData.trusted)
+                        modelData.trusted = true
+                }
                 function onNameChanged() { root.revision++ }
                 function onDeviceNameChanged() { root.revision++ }
             }
@@ -252,12 +347,10 @@ Item {
         color: "transparent"
 
         onVisibleChanged: {
-            if (!visible) {
-                if (root.adapter && root.adapter.discovering)
-                    root.adapter.discovering = false
-            } else {
+            if (!visible)
+                root.stopScan()
+            else
                 deviceList.contentY = 0
-            }
         }
 
         PopupContent {
@@ -326,7 +419,11 @@ Item {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             enabled: root.adapter !== null
-                            onClicked: root.adapter.enabled = !root.adapter.enabled
+                            onClicked: {
+                                if (root.adapter.enabled)
+                                    root.stopScan()
+                                root.adapter.enabled = !root.adapter.enabled
+                            }
                         }
                     }
                 }
@@ -348,17 +445,17 @@ Item {
                         height: 24
                         radius: Theme.controlRadius
                         color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
-                        border.color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.border
+                        border.color: root.scanActive ? Theme.accent : Theme.border
                         border.width: 1
 
                         Text {
                             id: scanLabel
                             anchors.centerIn: parent
-                            text: root.adapter && root.adapter.discovering ? "STOP SCAN" : "SCAN"
+                            text: root.scanActive ? "STOP SCAN" : "SCAN"
                             font.family: Theme.mono
                             font.pixelSize: 9
                             font.letterSpacing: 1.2
-                            color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.fg
+                            color: root.scanActive ? Theme.accent : Theme.fg
                         }
 
                         MouseArea {
@@ -559,7 +656,7 @@ Item {
                                 return "No Bluetooth adapter found"
                             if (!root.adapter.enabled)
                                 return "Bluetooth is off.\nUse the switch to turn it on."
-                            if (root.adapter.discovering)
+                            if (root.scanActive)
                                 return "Searching for nearby devices…"
                             return "No devices found.\nPress \"Scan\" to search."
                         }
