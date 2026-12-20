@@ -36,6 +36,8 @@ local menu        = "qs ipc call quickshell toggleLauncher"
    hl.exec_cmd("quickshell")
    -- Fn+F7 (ASUS EC) LED değişimini poll ile dinleyip OSD'yi tetikler.
    hl.exec_cmd("command -v kbd-led-watch >/dev/null 2>&1 && kbd-led-watch")
+   -- BlueZ pairing agent (telefon eslestirme onayi icin)
+   hl.exec_cmd("command -v bt-agent >/dev/null 2>&1 && bt-agent -c NoInputNoOutput -d")
 end)
 
 

@@ -17,6 +17,56 @@ Item {
     // Cihazların durum sinyalleri bağlantı bilgisini yeniden hesaplatsın
     property int revision: 0
 
+    // Eşleştirme modu: 120 sn boyunca pairable + discoverable
+    property bool pairingActive: false
+    property int pairingRemaining: 0
+
+    Timer {
+        id: pairingTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            if (!root.pairingActive)
+                return
+            if (!root.adapter || !root.adapter.enabled) {
+                root.stopPairing()
+                return
+            }
+            root.pairingRemaining -= 1
+            if (root.pairingRemaining <= 0)
+                root.stopPairing()
+        }
+    }
+
+    function startPairing() {
+        if (!root.adapter || !root.adapter.enabled)
+            return
+        root.adapter.pairableTimeout = 120
+        root.adapter.discoverableTimeout = 120
+        root.adapter.pairable = true
+        root.adapter.discoverable = true
+        root.pairingRemaining = 120
+        root.pairingActive = true
+        pairingTimer.restart()
+    }
+
+    function stopPairing() {
+        pairingTimer.stop()
+        root.pairingActive = false
+        root.pairingRemaining = 0
+        if (root.adapter && root.adapter.enabled) {
+            root.adapter.pairable = false
+            root.adapter.discoverable = false
+        }
+    }
+
+    function togglePairing() {
+        if (root.pairingActive)
+            root.stopPairing()
+        else
+            root.startPairing()
+    }
+
     readonly property var connectedDevice: {
         const rev = root.revision // bağlı cihazlar değişince bağımlılığı tazele
         const devices = Bluetooth.devices.values
@@ -305,6 +355,59 @@ Item {
                         font.pixelSize: 8
                         font.letterSpacing: 1.2
                         color: Theme.fgMuted
+                    }
+                }
+
+                // Eşleştirme modu
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 30
+                    radius: Theme.controlRadius
+                    visible: root.adapter && root.adapter.enabled
+                    color: pairMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
+                    border.color: root.pairingActive ? Theme.accent : Theme.border
+                    border.width: 1
+
+                    Behavior on color {
+                        ColorAnimation { duration: 150 }
+                    }
+                    Behavior on border.color {
+                        ColorAnimation { duration: 150 }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        spacing: 8
+
+                        Text {
+                            text: "PAIRING MODE"
+                            font.family: Theme.mono
+                            font.pixelSize: 8
+                            font.letterSpacing: 1.2
+                            color: root.pairingActive ? Theme.fg : Theme.fgMuted
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: root.pairingActive ? root.pairingRemaining + "S" : "OFF"
+                            font.family: Theme.mono
+                            font.pixelSize: 8
+                            font.letterSpacing: 1.2
+                            color: root.pairingActive ? Theme.fg : Theme.fgMuted
+                        }
+                    }
+
+                    MouseArea {
+                        id: pairMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.togglePairing()
                     }
                 }
 
