@@ -364,12 +364,6 @@ Item {
         }
     }
 
-    GlobalShortcut {
-        name: "quickshell:emoji-toggle"
-        description: "Toggle Emoji Selector"
-        onPressed: root.toggle()
-    }
-
     function toggle() {
         overlay.visible = !overlay.visible;
         if (overlay.visible) {

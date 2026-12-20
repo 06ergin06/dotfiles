@@ -848,10 +848,4 @@ PanelWindow {
             }
         }
     }
-
-    GlobalShortcut {
-        name: "quickshell:mediaplayer-toggle"
-        description: "Toggle Media Player Overlay"
-        onPressed: win.toggle()
-    }
 }

@@ -324,12 +324,6 @@ Item {
         }
     }
 
-    GlobalShortcut {
-        name: "quickshell:launcher-toggle"
-        description: "Toggle Application Launcher"
-        onPressed: root.toggle()
-    }
-
     function toggle() {
         overlay.visible = !overlay.visible;
         if (overlay.visible) {
