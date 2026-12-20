@@ -21,6 +21,24 @@ Item {
     property bool pairingActive: false
     property int pairingRemaining: 0
 
+    readonly property real headerButtonWidth: Math.max(scanMetrics.width, pairMetrics.width) + 18
+
+    TextMetrics {
+        id: scanMetrics
+        font.family: Theme.mono
+        font.pixelSize: 9
+        font.letterSpacing: 1.2
+        text: "STOP SCAN"
+    }
+
+    TextMetrics {
+        id: pairMetrics
+        font.family: Theme.mono
+        font.pixelSize: 9
+        font.letterSpacing: 1.2
+        text: "PAIRING"
+    }
+
     Timer {
         id: pairingTimer
         interval: 1000
@@ -65,6 +83,12 @@ Item {
             root.stopPairing()
         else
             root.startPairing()
+    }
+
+    function toggleScan() {
+        if (!root.adapter || !root.adapter.enabled)
+            return
+        root.adapter.discovering = !root.adapter.discovering
     }
 
     readonly property var connectedDevice: {
@@ -228,10 +252,12 @@ Item {
         color: "transparent"
 
         onVisibleChanged: {
-            if (!visible && root.adapter)
-                root.adapter.discovering = false
-            else if (visible)
+            if (!visible) {
+                if (root.adapter && root.adapter.discovering)
+                    root.adapter.discovering = false
+            } else {
                 deviceList.contentY = 0
+            }
         }
 
         PopupContent {
@@ -318,20 +344,12 @@ Item {
                     visible: root.adapter && root.adapter.enabled
 
                     Rectangle {
-                        width: scanMetrics.width + 18
+                        width: root.headerButtonWidth
                         height: 24
                         radius: Theme.controlRadius
                         color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.border
                         border.width: 1
-
-                        TextMetrics {
-                            id: scanMetrics
-                            font.family: Theme.mono
-                            font.pixelSize: 9
-                            font.letterSpacing: 1.2
-                            text: "STOP SCAN"
-                        }
 
                         Text {
                             id: scanLabel
@@ -348,28 +366,17 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (root.adapter)
-                                    root.adapter.discovering = !root.adapter.discovering
-                            }
+                            onClicked: root.toggleScan()
                         }
                     }
 
                     Rectangle {
-                        width: pairMetrics.width + 18
+                        width: root.headerButtonWidth
                         height: 24
                         radius: Theme.controlRadius
                         color: pairMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.pairingActive ? Theme.accent : Theme.border
                         border.width: 1
-
-                        TextMetrics {
-                            id: pairMetrics
-                            font.family: Theme.mono
-                            font.pixelSize: 9
-                            font.letterSpacing: 1.2
-                            text: "PAIRING"
-                        }
 
                         Text {
                             id: pairLabel
