@@ -318,12 +318,20 @@ Item {
                     visible: root.adapter && root.adapter.enabled
 
                     Rectangle {
-                        width: scanLabel.implicitWidth + 18
+                        width: scanMetrics.width + 18
                         height: 24
                         radius: Theme.controlRadius
                         color: scanMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.adapter && root.adapter.discovering ? Theme.accent : Theme.border
                         border.width: 1
+
+                        TextMetrics {
+                            id: scanMetrics
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
+                            text: "STOP SCAN"
+                        }
 
                         Text {
                             id: scanLabel
@@ -348,12 +356,20 @@ Item {
                     }
 
                     Rectangle {
-                        width: pairLabel.implicitWidth + 18
+                        width: pairMetrics.width + 18
                         height: 24
                         radius: Theme.controlRadius
                         color: pairMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
                         border.color: root.pairingActive ? Theme.accent : Theme.border
                         border.width: 1
+
+                        TextMetrics {
+                            id: pairMetrics
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
+                            text: "PAIRING"
+                        }
 
                         Text {
                             id: pairLabel
@@ -380,7 +396,7 @@ Item {
 
                     Text {
                         text: root.pairingActive
-                            ? "PAIRING " + root.pairingRemaining + "S"
+                            ? "PAIR " + root.pairingRemaining + "S"
                             : (deviceList.count + (deviceList.count === 1 ? " device" : " devices")).toUpperCase()
                         font.family: Theme.mono
                         font.pixelSize: 8
