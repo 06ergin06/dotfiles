@@ -407,8 +407,8 @@ PanelWindow {
                 Item {
                     id: record
                     anchors.centerIn: parent
-                    width: 208
-                    height: 208
+                    width: 224
+                    height: 224
 
                     // Plağın altına hafif gölge
                     Rectangle {
@@ -465,10 +465,10 @@ PanelWindow {
                                 ctx.fill();
 
                                 // Etiketin dışından kenara doğru ince oluk halkaları
-                                var labelR = r * (118 / 208);
+                                var labelR = r * (148 / 224);
                                 var startR = labelR + 2;
                                 var endR = r - 2.5;
-                                var step = 2.1;
+                                var step = 2.0;
                                 var idx = 0;
                                 for (var rr = startR; rr <= endR; rr += step, idx++) {
                                     ctx.beginPath();
@@ -485,23 +485,23 @@ PanelWindow {
 
                                 // Parça aralarındaki hafif daha kalın bantlar
                                 ctx.beginPath();
-                                ctx.arc(cx, cy, r * 0.71, 0, Math.PI * 2);
+                                ctx.arc(cx, cy, r * 0.79, 0, Math.PI * 2);
                                 ctx.strokeStyle = "rgba(0,0,0,0.55)";
                                 ctx.lineWidth = 2.0;
                                 ctx.stroke();
                                 ctx.beginPath();
-                                ctx.arc(cx, cy, r * 0.725, 0, Math.PI * 2);
+                                ctx.arc(cx, cy, r * 0.805, 0, Math.PI * 2);
                                 ctx.strokeStyle = "rgba(255,255,255,0.06)";
                                 ctx.lineWidth = 0.9;
                                 ctx.stroke();
 
                                 ctx.beginPath();
-                                ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2);
+                                ctx.arc(cx, cy, r * 0.90, 0, Math.PI * 2);
                                 ctx.strokeStyle = "rgba(0,0,0,0.5)";
                                 ctx.lineWidth = 1.6;
                                 ctx.stroke();
                                 ctx.beginPath();
-                                ctx.arc(cx, cy, r * 0.872, 0, Math.PI * 2);
+                                ctx.arc(cx, cy, r * 0.912, 0, Math.PI * 2);
                                 ctx.strokeStyle = "rgba(255,255,255,0.05)";
                                 ctx.lineWidth = 0.8;
                                 ctx.stroke();
@@ -515,10 +515,10 @@ PanelWindow {
                                     ctx.lineCap = "round";
                                     ctx.stroke();
                                 }
-                                arc(r * 0.60, -2.55, -2.18, "rgba(255,255,255,0.10)", 1.4);
-                                arc(r * 0.77, 0.55, 0.98, "rgba(255,255,255,0.08)", 1.2);
-                                arc(r * 0.90, 2.05, 2.32, "rgba(255,255,255,0.06)", 1.0);
-                                arc(r * 0.74, 2.25, 2.62, "rgba(255,255,255,0.045)", 1.7);
+                                arc(r * 0.72, -2.55, -2.18, "rgba(255,255,255,0.10)", 1.4);
+                                arc(r * 0.81, 0.55, 0.98, "rgba(255,255,255,0.08)", 1.2);
+                                arc(r * 0.93, 2.05, 2.32, "rgba(255,255,255,0.06)", 1.0);
+                                arc(r * 0.85, 2.25, 2.62, "rgba(255,255,255,0.045)", 1.7);
                             }
                         }
 
@@ -526,8 +526,8 @@ PanelWindow {
                         Item {
                             id: label
                             anchors.centerIn: parent
-                            width: 118
-                            height: 118
+                            width: 148
+                            height: 148
 
                             Rectangle {
                                 id: labelMask
@@ -548,7 +548,7 @@ PanelWindow {
                             Text {
                                 anchors.centerIn: parent
                                 text: ""
-                                font.pixelSize: 34
+                                font.pixelSize: 40
                                 font.family: Theme.iconFont
                                 color: Theme.fgMuted
                                 opacity: win.activeArt === 0 ? 1 : 0
@@ -566,8 +566,8 @@ PanelWindow {
                                 smooth: true
                                 mipmap: true
                                 cache: true
-                                sourceSize.width: 256
-                                sourceSize.height: 256
+                                sourceSize.width: 320
+                                sourceSize.height: 320
                                 opacity: win.activeArt === 1 ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 300 } }
                                 layer.enabled: true
@@ -589,8 +589,8 @@ PanelWindow {
                                 smooth: true
                                 mipmap: true
                                 cache: true
-                                sourceSize.width: 256
-                                sourceSize.height: 256
+                                sourceSize.width: 320
+                                sourceSize.height: 320
                                 opacity: win.activeArt === 2 ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 300 } }
                                 layer.enabled: true
@@ -640,7 +640,7 @@ PanelWindow {
                             var cx = width / 2;
                             var cy = height / 2;
                             var r = d / 2;
-                            var labelR = r * (118 / 208);
+                            var labelR = r * (148 / 224);
 
                             ctx.save();
                             ctx.beginPath();
