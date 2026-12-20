@@ -230,6 +230,8 @@ Item {
         onVisibleChanged: {
             if (!visible && root.adapter)
                 root.adapter.discovering = false
+            else if (visible)
+                deviceList.contentY = 0
         }
 
         PopupContent {
@@ -345,69 +347,45 @@ Item {
                         }
                     }
 
+                    Rectangle {
+                        width: pairLabel.implicitWidth + 18
+                        height: 24
+                        radius: Theme.controlRadius
+                        color: pairMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
+                        border.color: root.pairingActive ? Theme.accent : Theme.border
+                        border.width: 1
+
+                        Text {
+                            id: pairLabel
+                            anchors.centerIn: parent
+                            text: root.pairingActive ? "CANCEL" : "PAIRING"
+                            font.family: Theme.mono
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.2
+                            color: root.pairingActive ? Theme.accent : Theme.fg
+                        }
+
+                        MouseArea {
+                            id: pairMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.togglePairing()
+                        }
+                    }
+
                     Item {
                         Layout.fillWidth: true
                     }
 
                     Text {
-                        text: (deviceList.count + (deviceList.count === 1 ? " device" : " devices")).toUpperCase()
+                        text: root.pairingActive
+                            ? "PAIRING " + root.pairingRemaining + "S"
+                            : (deviceList.count + (deviceList.count === 1 ? " device" : " devices")).toUpperCase()
                         font.family: Theme.mono
                         font.pixelSize: 8
                         font.letterSpacing: 1.2
-                        color: Theme.fgMuted
-                    }
-                }
-
-                // Eşleştirme modu
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 30
-                    radius: Theme.controlRadius
-                    visible: root.adapter && root.adapter.enabled
-                    color: pairMouse.containsMouse ? Theme.surfaceVariant : Theme.surface
-                    border.color: root.pairingActive ? Theme.accent : Theme.border
-                    border.width: 1
-
-                    Behavior on color {
-                        ColorAnimation { duration: 150 }
-                    }
-                    Behavior on border.color {
-                        ColorAnimation { duration: 150 }
-                    }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
-
-                        Text {
-                            text: "PAIRING MODE"
-                            font.family: Theme.mono
-                            font.pixelSize: 8
-                            font.letterSpacing: 1.2
-                            color: root.pairingActive ? Theme.fg : Theme.fgMuted
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        Text {
-                            text: root.pairingActive ? root.pairingRemaining + "S" : "OFF"
-                            font.family: Theme.mono
-                            font.pixelSize: 8
-                            font.letterSpacing: 1.2
-                            color: root.pairingActive ? Theme.fg : Theme.fgMuted
-                        }
-                    }
-
-                    MouseArea {
-                        id: pairMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.togglePairing()
+                        color: root.pairingActive ? Theme.fg : Theme.fgMuted
                     }
                 }
 
