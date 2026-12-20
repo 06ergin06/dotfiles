@@ -42,6 +42,7 @@ PanelWindow {
         if (!active)
             return;
         active = false;
+        artRetryTimer.stop();
         win.visible = false;
     }
 
@@ -55,6 +56,7 @@ PanelWindow {
             win.screen = activeScreen;
             win.visible = true;
             active = true;
+            win.ensureArt(true);
         }
     }
 
@@ -63,7 +65,12 @@ PanelWindow {
     property string trackTitle: "No media playing"
     property string trackArtist: ""
     property string trackArt: ""
+    property string trackKey: ""
     property int activeArt: 0 // 0 = placeholder, 1 = art1, 2 = art2
+    property string activeArtUrl: ""
+    property string pendingArtUrl: ""
+    property int pendingArtLayer: 0
+    property int artRetries: 0
     property var player: null
     property real currentPosition: 0
 
@@ -92,23 +99,91 @@ PanelWindow {
         onTriggered: if (win.player) win.currentPosition = win.toSeconds(win.player.position)
     }
 
-    onTrackArtChanged: {
-        if (trackArt === "") {
-            activeArt = 0;
-            art1.source = "";
-            art2.source = "";
+    Timer {
+        id: artRetryTimer
+        interval: 400
+        repeat: false
+        onTriggered: {
+            if (!win.visible || win.trackArt === "" || win.pendingArtUrl !== win.trackArt)
+                return;
+            if (win.pendingArtLayer === 1) {
+                art1.source = "";
+                art1.source = win.trackArt;
+            } else if (win.pendingArtLayer === 2) {
+                art2.source = "";
+                art2.source = win.trackArt;
+            }
+        }
+    }
+
+    function clearArt() {
+        artRetryTimer.stop();
+        pendingArtLayer = 0;
+        pendingArtUrl = "";
+        activeArtUrl = "";
+        artRetries = 0;
+        activeArt = 0;
+        art1.source = "";
+        art2.source = "";
+    }
+
+    // Double-buffer cross-fade: load into the *inactive* layer so the current
+    // art stays visible until the new one is fully decoded. Loading is skipped
+    // while the popup is hidden; ensureArt() starts it when the popup opens.
+    function requestArtLoad() {
+        artRetryTimer.stop();
+        if (trackArt === "" || !win.visible) {
+            pendingArtLayer = 0;
+            pendingArtUrl = "";
             return;
         }
-
-        // Double-buffer cross-fade:
-        // Always load into the *inactive* layer so the current art stays
-        // visible until the new one is fully decoded.
-        if (activeArt === 1) {
-            art2.source = "";
-            art2.source = trackArt;
-        } else {
+        var target = activeArt === 1 ? 2 : 1;
+        pendingArtLayer = target;
+        pendingArtUrl = trackArt;
+        if (target === 1) {
             art1.source = "";
             art1.source = trackArt;
+        } else {
+            art2.source = "";
+            art2.source = trackArt;
+        }
+    }
+
+    function ensureArt(force) {
+        if (trackArt === "")
+            return;
+        if (activeArt !== 0 && activeArtUrl === trackArt)
+            return;
+        if (!force && pendingArtUrl === trackArt && pendingArtLayer !== 0) {
+            var st = pendingArtLayer === 1 ? art1.status : art2.status;
+            if (st === Image.Ready || st === Image.Loading)
+                return;
+        }
+        artRetries = 0;
+        requestArtLoad();
+    }
+
+    function handleArtStatus(layer, status, src) {
+        if (pendingArtLayer !== layer || trackArt === "")
+            return;
+        if (pendingArtUrl !== trackArt || String(src) !== pendingArtUrl)
+            return;
+        if (status === Image.Ready) {
+            activeArt = layer;
+            activeArtUrl = trackArt;
+            pendingArtLayer = 0;
+            pendingArtUrl = "";
+            artRetries = 0;
+            artRetryTimer.stop();
+        } else if (status === Image.Error) {
+            if (artRetries < 2) {
+                artRetries++;
+                artRetryTimer.restart();
+            } else {
+                // Never leave the previous track's cover up when the new one
+                // fails to load; fall back to the placeholder instead.
+                clearArt();
+            }
         }
     }
 
@@ -179,7 +254,10 @@ PanelWindow {
             playbackStatus = "Offline";
             trackTitle = "No media playing";
             trackArtist = "";
-            trackArt = "";
+            trackKey = "";
+            if (trackArt !== "")
+                trackArt = "";
+            clearArt();
             currentPosition = 0;
             return;
         }
@@ -193,17 +271,29 @@ PanelWindow {
 
         var newTitle = chosen.trackTitle !== "" ? chosen.trackTitle : "Unknown Title";
         var newArtist = chosen.trackArtist || "";
+        var newAlbum = chosen.trackAlbum || "";
+        var md = chosen.metadata || ({});
+        var newSrcUrl = md["xesam:url"] ? String(md["xesam:url"]) : "";
+        var newTrackId = md["mpris:trackid"] !== undefined && md["mpris:trackid"] !== null
+            ? String(md["mpris:trackid"]) : "";
+        var newTrackKey = [newTitle, newArtist, newAlbum, newSrcUrl, newTrackId].join("\u001f");
+        var trackChanged = newTrackKey !== trackKey;
         var newArt = normalizeArtUrl(chosen.trackArtUrl);
+        var artChanged = newArt !== trackArt;
 
-        // Accept any real artwork URL, even if the title/artist did not change
-        // (players can update artwork separately from the text metadata).
-        // Only clear the cover when the track actually changed and has no art,
-        // so a temporary empty value doesn't flash the placeholder.
         if (newArt !== "") {
-            if (newArt !== trackArt)
+            if (artChanged) {
                 trackArt = newArt;
-        } else if (newTitle !== trackTitle || newArtist !== trackArtist) {
-            trackArt = "";
+                artRetries = 0;
+                requestArtLoad();
+            } else if (trackChanged && win.visible) {
+                // Same cover URL (e.g. same album) or a previous load failed.
+                ensureArt(false);
+            }
+        } else if (artChanged || trackChanged) {
+            if (trackArt !== "")
+                trackArt = "";
+            clearArt();
         }
 
         // Remember only the player we were actually playing. A paused player
@@ -213,6 +303,7 @@ PanelWindow {
 
         trackTitle = newTitle;
         trackArtist = newArtist;
+        trackKey = newTrackKey;
         currentPosition = toSeconds(chosen.position);
     }
 
@@ -228,6 +319,8 @@ PanelWindow {
                 function onTrackTitleChanged() { win.syncPlayer() }
                 function onTrackArtistChanged() { win.syncPlayer() }
                 function onTrackArtUrlChanged() { win.syncPlayer() }
+                function onMetadataChanged() { win.syncPlayer() }
+                function onTrackChanged() { win.syncPlayer() }
             }
 
             Component.onCompleted: win.syncPlayer()
@@ -445,8 +538,38 @@ PanelWindow {
                                 layer.enabled: true
                             }
 
-                            Item {
+                            // Etiket zemini
+                            Rectangle {
                                 anchors.fill: parent
+                                radius: width / 2
+                                color: Theme.surfaceVariant
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: ""
+                                font.pixelSize: 34
+                                font.family: Theme.iconFont
+                                color: Theme.fgMuted
+                                opacity: win.activeArt === 0 ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: 300 } }
+                            }
+
+                            // Dairesel maskeyi doğrudan her Image'ın kendi
+                            // katmanına uygula; böylece kaynak değişince maske
+                            // ve efekt yeniden çizilir (eski kapak takılı kalmaz).
+                            Image {
+                                id: art1
+                                anchors.fill: parent
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                smooth: true
+                                mipmap: true
+                                cache: true
+                                sourceSize.width: 256
+                                sourceSize.height: 256
+                                opacity: win.activeArt === 1 ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: 300 } }
                                 layer.enabled: true
                                 layer.smooth: true
                                 layer.effect: MultiEffect {
@@ -455,57 +578,30 @@ PanelWindow {
                                     maskThresholdMin: 0.5
                                     maskSpreadAtMin: 1.0
                                 }
+                                onStatusChanged: win.handleArtStatus(1, status, source)
+                            }
 
-                                Rectangle {
-                                    anchors.fill: parent
-                                    color: Theme.surfaceVariant
+                            Image {
+                                id: art2
+                                anchors.fill: parent
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                smooth: true
+                                mipmap: true
+                                cache: true
+                                sourceSize.width: 256
+                                sourceSize.height: 256
+                                opacity: win.activeArt === 2 ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: 300 } }
+                                layer.enabled: true
+                                layer.smooth: true
+                                layer.effect: MultiEffect {
+                                    maskEnabled: true
+                                    maskSource: labelMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1.0
                                 }
-
-                                Image {
-                                    id: art1
-                                    anchors.fill: parent
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    smooth: true
-                                    mipmap: true
-                                    cache: true
-                                    sourceSize.width: 256
-                                    sourceSize.height: 256
-                                    opacity: win.activeArt === 1 ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                                    onStatusChanged: {
-                                        if (status === Image.Ready && win.activeArt !== 1)
-                                            win.activeArt = 1;
-                                    }
-                                }
-
-                                Image {
-                                    id: art2
-                                    anchors.fill: parent
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    smooth: true
-                                    mipmap: true
-                                    cache: true
-                                    sourceSize.width: 256
-                                    sourceSize.height: 256
-                                    opacity: win.activeArt === 2 ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                                    onStatusChanged: {
-                                        if (status === Image.Ready && win.activeArt !== 2)
-                                            win.activeArt = 2;
-                                    }
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: ""
-                                    font.pixelSize: 34
-                                    font.family: Theme.iconFont
-                                    color: Theme.fgMuted
-                                    opacity: win.activeArt === 0 ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                                }
+                                onStatusChanged: win.handleArtStatus(2, status, source)
                             }
 
                             // Etiket kenarı
