@@ -37,6 +37,11 @@ Item {
         ? Math.round(root.batteryDevice.healthPercentage)
         : -1
 
+    // ASUS firmware bu modelde yalnızca 80 ve 100 değerlerini fiilen uyguluyor;
+    // diğer eşikler sysfs'e yazılsa da pil şarjı durmuyor.
+    readonly property var chargeLimitOptions: [80, 100]
+    readonly property bool chargeLimitEnforced: root.chargeLimitOptions.indexOf(root.chargeLimit) !== -1
+
     property int chargeLimit: 0
 
     readonly property real remainingSeconds: bat ? (charging ? bat.timeToFull : bat.timeToEmpty) : 0
@@ -394,10 +399,12 @@ Item {
                     }
 
                     Text {
-                        text: root.chargeLimit + "%"
+                        text: root.chargeLimitEnforced
+                            ? root.chargeLimit + "%"
+                            : root.chargeLimit + "% (not enforced)"
                         font.family: Theme.dot
                         font.pixelSize: 11
-                        color: Theme.fg
+                        color: root.chargeLimitEnforced ? Theme.fg : Theme.fgMuted
                     }
                 }
 
@@ -409,7 +416,7 @@ Item {
                     Layout.rightMargin: 6
 
                     Repeater {
-                        model: [80, 90, 100]
+                        model: root.chargeLimitOptions
 
                         delegate: Rectangle {
                             required property int modelData
